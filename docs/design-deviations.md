@@ -7,10 +7,11 @@ Build prompt §3 makes a Figma file a reference and not an authority, and makes 
 on it a standing instruction rather than a liberty. This log is what makes that
 reviewable: one entry per meaningful departure.
 
-The log has two parts. The **first** records design decisions taken before any design was
+The log has three parts. The **first** records design decisions taken before any design was
 shared — phase 0 was built without one, so those entries give the reasoning rather than a
 departure. The **second**, from "The Accommodations & Rates Figma draft" onwards, records
-genuine departures from the draft supplied for the rooms-and-rates page.
+genuine departures from the draft supplied for the rooms-and-rates page. The **third**,
+from "The home page" onwards, records the decisions taken when the home page was rebuilt.
 
 Judged, in order, against §3's tests: does it convert, is it faster on a mid-range Android
 on mobile data, is it more accessible, is it more honest, is it more coherent, does it hold
@@ -368,3 +369,167 @@ telephone and someone who will take several rooms at once, which is genuinely qu
 booking them one by one. The band keeps its place in the page and tells the truth.
 
 **Reversible:** yes, when a group flow exists.
+
+# The home page
+
+Rebuilt on the owner's instruction, against two hotel websites supplied as quality
+benchmarks. The brief was that the site should sell the experience of staying here rather
+than list rooms and facilities, so the page was rebuilt as something to read top to bottom
+rather than a stack of identical cards.
+
+No design file was supplied for this page. These are the decisions taken in its absence.
+
+## The date search moved into the opening image, and onto the home page only
+
+**Draft:** n/a.
+**Shipped:** the "Check your dates" panel now sits inside the opening photograph as a pale
+card, rather than below it. It has been removed from the rooms page, which previously
+carried a second copy.
+
+**Why:** it is the one thing on the site that earns money, and on a phone it was starting
+roughly 350 pixels down the page. Inside the hero it is the first thing a guest can act on.
+Making it a pale card on a dark photograph, rather than another dark panel, is what stops it
+competing with the headline.
+
+Taking it off the rooms page is the same argument in reverse. Someone who has reached that
+page has already started looking; asking them for dates again is the same question twice, and
+it pushed the rooms themselves — the reason the page exists — below the fold. "Book now" in
+the top bar is still on every page.
+
+**Reversible:** yes, either part, independently.
+
+## "Where we are" and "Good to know" are gone from the home page
+
+**Draft:** n/a.
+**Shipped:** both sections removed outright, not hidden.
+
+**Why:** the owner's instruction, and the home page reads better without them. Nothing was
+lost: the address, both telephone numbers, the email address and the check-out time are in
+the footer of **every** page, which is where people look for them. The full policy wording
+has its own page.
+
+**Reversible:** yes.
+
+## A room card on the home page is one link, and has no "Book now" of its own
+
+**Draft:** n/a — the reference site shows a price, a room name, and a single booking button
+beneath all three cards rather than one per card.
+**Shipped:** the whole card is clickable and goes to the room. The booking call to action is
+made once, at the foot of the page.
+
+**Why:** the home page is earlier in the decision than the rooms page is. Its job is to get
+somebody to **look** at a room, not to pick dates for a room they have not seen. Four "Book
+now" buttons down a row of cards asks for the sale four times before anyone has been given a
+reason to say yes, and it makes the page read as a form rather than an introduction.
+
+Both reference sites do it this way, which is worth knowing: neither puts a booking button
+inside a room card.
+
+A detail that matters for anyone using a screen reader: the card is one link, not a card-
+shaped block of clickable text. The room's name is the link and it covers the card
+invisibly, so the whole surface works with a mouse while a screen reader still announces
+one clear destination.
+
+**Reversible:** yes. The rooms page is untouched and still has a "Book Now" on every card,
+where it belongs.
+
+## The home page is told as a sequence, not a grid
+
+**Draft:** n/a.
+**Shipped:** the page now runs: the opening image and the date search; the hotel introduced
+with a photograph beside the text; a full-width photograph on its own; the rooms; then the
+Santiago Bernabeau Bar, the Nou Camp Bar and the viewing lounge, **each with its own
+photograph and its own paragraph**; then snooker and table tennis as a pair; then one
+invitation to book.
+
+**Why:** the facilities used to be six identical boxes in a grid, which reads as a list of
+amenities. The two bars have names, and the viewing lounge is the reason a lot of people will
+book — giving each of them a section with a photograph says "here is a room, and here is what
+happens in it" instead. Snooker and table tennis stay as a pair, because two more full
+sections would have been padding.
+
+Every section now has a different shape from the one above it. That is what stops a page
+looking template-made.
+
+**Reversible:** yes.
+
+## The copy was rewritten across the site, and nothing was invented to do it
+
+**Draft:** n/a.
+**Shipped:** new writing on the home page, the rooms page, and the short descriptions on the
+About, Facilities, Contact, Policies and booking-lookup pages.
+
+**Why:** the previous copy was accurate but flat — it described a business rather than a
+stay. The new writing leans on the things that are actually true and actually distinctive:
+the two bars named after the two stadiums, the viewing lounge, that everything runs
+twenty-four hours, the games, and the fact that a late kick-off is the point rather than an
+inconvenience.
+
+**What it deliberately does not say**, because management has not confirmed it: anything
+about food or a restaurant, a swimming pool, breakfast, airport transfers, how far the hotel
+is from anywhere, how many rooms there are, a star rating, a check-in time, or any rate.
+Several of those are facilities management has specifically asked us to keep off the site
+until they are ready.
+
+Management's own description of each facility is printed **word for word** underneath our
+introduction to it. Those are management's words to approve and were not rewritten.
+
+**Reversible:** yes — it is copy.
+
+## The home page now needs eight photographs
+
+**Draft:** n/a.
+**Shipped:** the page is built around photography that does not exist yet, so every image
+slot currently holds a visibly provisional panel.
+
+**Why:** a hotel website sells a stay with pictures, and this one has none. Rather than
+design around the absence, the page is built for the photographs it should have, with the
+missing ones listed so they can be commissioned. The slots are: the opening image, an upright
+interior shot beside the introduction, one wide shot of the property, one each for the two
+bars and the viewing lounge, and one each for snooker and table tennis.
+
+**The full list, with a note on what each shot needs, is in `docs/content-pending.md`** —
+that file is generated from the site itself, so it cannot fall out of date.
+
+One request on the viewing-lounge photograph in particular: no club crests or broadcast
+logos should be readable in it. The hotel has no licence to use them.
+
+**Reversible:** n/a — these are assets to supply, not a decision.
+
+## The rooms carousel is the only JavaScript on the site
+
+**Draft:** n/a.
+**Shipped:** the rooms sit in a rail that can be swiped on a phone and scrolled anywhere
+else, with arrow buttons and dots for people who are not swiping.
+
+**Why:** the owner asked for a carousel with controls over a plain scrolling row. It is built
+so that the arrows and dots are an **addition**: with the script not yet loaded — which on a
+congested connection is the first few seconds for everybody — the rail still scrolls, every
+room is on the page, and every link works. Nothing is hidden behind the script.
+
+It costs 6.5 KB, which is the first application JavaScript this website has ever carried, and
+it brings the home page to 144 KB against an agreed ceiling of 145 KB. See the entry below.
+
+**Reversible:** yes. Removing the controls returns the page to no JavaScript at all.
+
+## The page-weight gate was under-reporting, and has been corrected
+
+**Draft:** n/a — this concerns the automatic check that stops the site getting slow, not a
+design.
+**Shipped:** the check now measures what a visitor actually downloads. It previously measured
+a shared portion only and reported every page as identical.
+
+**Why:** this was found while measuring the cost of the carousel. The check reported the home
+page as carrying no page-specific code at all, which could not be true — the carousel is
+plainly there. Measured properly, every page is about 7 KB heavier than the check had been
+reporting, and the home page is now at **144 KB against the 145 KB ceiling** that was agreed
+in an earlier entry.
+
+That ceiling was agreed on the strength of the old, understated measurement. It is worth
+knowing that it is now nearly spent: the next feature that needs JavaScript on the home page
+will not fit without a decision. Nothing is over budget today, and no number was quietly
+raised to make it pass.
+
+**Reversible:** the measurement is a correction, not a preference, and should stand. What is
+open is the ceiling itself, which is the owner's to re-set now that it can be measured
+honestly.

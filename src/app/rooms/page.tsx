@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/marketing/page-header';
+import { RatesPendingNotice } from '@/components/rooms/rates-pending-notice';
 import { RoomCard } from '@/components/rooms/room-card';
-import { StaySearchForm } from '@/components/rooms/stay-search-form';
 import { PhoneIcon } from '@/components/ui/icons';
 import { hotelApi } from '@/lib/api/adapters';
 import { HOTEL } from '@/lib/content/hotel';
@@ -12,9 +12,14 @@ import { MEDIA } from '@/lib/content/media';
  * The room catalogue — sub-phase 1.2 (§18), and the page the supplied Figma draft
  * describes.
  *
- * Static and revalidated, as §9 specifies. The search form is a plain GET form that
- * navigates to `/book`, so the page needs no search params of its own and stays
- * statically generated.
+ * Static and revalidated, as §9 specifies. The page reads no search params of its own and
+ * stays statically generated.
+ *
+ * **The stay-search form lives on the home page only**, on the owner's instruction. A
+ * visitor who has reached the catalogue has already started looking; asking them for
+ * dates again here is the same question twice, and it pushed the rooms themselves — the
+ * reason the page exists — below the fold. The persistent "Book now" in the site header
+ * is the funnel entry from this page.
  *
  * **Why the catalogue is not filtered by party size here.** §9 describes the page as
  * filterable, and the draft had a sort-and-filter bar. Filtering in place would be
@@ -32,7 +37,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Rooms',
   description:
-    'Our rooms, what each one sleeps, and how to check your dates. Every facility is open 24 hours.',
+    'Every room at El Clasico Hotel and Suites, what each one sleeps and how it is laid out — so you can book the right one the first time.',
   alternates: { canonical: '/rooms' },
 };
 
@@ -49,43 +54,32 @@ export default async function RoomsPage() {
           <h1> — nothing below repeats the title. */}
       <PageHeader
         eyebrow="Rooms and rates"
-        title="Somewhere to sleep it off"
-        description="Rooms for one, for two, and for the group who came for the match. Whatever time you get in, the bars and the viewing lounge are still open."
+        title="A room for however you came"
+        description="On your own, with someone, or with the group who travelled down together. Whatever time you get in, the bars and the viewing lounge are still open."
         image={{ src: MEDIA.roomsHeader.src, alt: MEDIA.roomsHeader.alt }}
       />
 
-      <div className="mx-auto max-w-(--container-page) px-4 py-8 md:px-6 md:py-12">
-        <div className="-mt-16 md:-mt-20">
-          {/* Lifted into the header's foot so the search reads as part of it and lands
-              above the fold on a phone, where it is the first thing a guest wants. */}
-          <StaySearchForm />
-        </div>
-
+      <div className="mx-auto max-w-(--container-page) px-4 py-12 md:px-6 md:py-16">
         {!anyPriced && rooms.length > 0 && (
-          <p className="mt-6 rounded-lg border border-border bg-surface-sunken p-4 text-sm text-text">
-            Rates are being confirmed with the hotel and are not published yet. Call us and we will
-            price your dates on the spot —{' '}
-            {HOTEL.phones.map((phone, index) => (
-              <span key={phone.tel}>
-                {index > 0 && ' or '}
-                <a href={`tel:${phone.tel}`} className="font-medium text-text-accent underline">
-                  {phone.display}
-                </a>
-              </span>
-            ))}
-            .
-          </p>
+          <div className="mb-10">
+            <RatesPendingNotice />
+          </div>
         )}
 
-        <section aria-labelledby="catalogue" className="mt-10">
-          <h2 id="catalogue" className="sr-only">
-            Our rooms
+        <section aria-labelledby="catalogue">
+          <h2 id="catalogue" className="text-2xl md:text-3xl">
+            Every room we have
           </h2>
+          <p className="mt-3 max-w-(--measure) text-lg text-text-muted">
+            Each one lists who it sleeps, the beds in it and its floor area, taken straight from our
+            own records rather than written up to sound better. Open any of them for the full
+            picture.
+          </p>
 
           {rooms.length === 0 ? (
             <EmptyCatalogue />
           ) : (
-            <ul className="flex flex-col gap-6">
+            <ul className="mt-8 flex flex-col gap-6">
               {rooms.map((room, index) => (
                 <li key={room.id}>
                   {/* Alternating rhythm. Parity is decided here rather than by the card,
@@ -102,11 +96,12 @@ export default async function RoomsPage() {
           className="mt-12 rounded-lg border border-border bg-surface-raised p-6"
         >
           <h2 id="group-booking" className="text-xl text-text">
-            Booking for a group?
+            Bringing a group down?
           </h2>
           <p className="mt-2 max-w-(--measure) text-base text-text-muted">
-            Teams, parties and anyone taking several rooms at once: call us and we will sort it out
-            directly. It is quicker than booking them one at a time, and we can keep you together.
+            Teams, families and anyone taking several rooms at once — call us rather than booking
+            them one at a time. It is faster on the phone, and we can keep your party together
+            rather than scattered across whatever happened to be free.
           </p>
           <ul className="mt-4 flex flex-wrap gap-3">
             {HOTEL.phones.map((phone) => (
@@ -137,10 +132,11 @@ export default async function RoomsPage() {
 function EmptyCatalogue() {
   return (
     <div className="rounded-lg border border-border bg-surface-sunken p-6 text-center">
-      <h3 className="text-xl text-text">Our rooms are not listed online yet</h3>
+      <h3 className="text-xl text-text">Our rooms are not listed here yet</h3>
       <p className="mx-auto mt-3 max-w-(--measure) text-base text-text-muted">
-        We are still putting the room details together. In the meantime we are taking bookings by
-        phone, and we can tell you exactly what is free for your dates.
+        We are still writing up the room details properly rather than putting something vague
+        online. In the meantime the phone works: tell us your dates and we will tell you exactly
+        what is free and what it costs.
       </p>
       <ul className="mt-5 flex flex-wrap justify-center gap-3">
         {HOTEL.phones.map((phone) => (

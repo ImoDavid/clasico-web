@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" role="img" aria-label="Santiago Bernabeau Bar — photography to follow">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#1d1710"/><stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <radialGradient id="b" cx="0.72" cy="0.24" r="0.72">
+      <stop offset="0" stop-color="#C9A961" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#C9A961" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#g)"/>
+  <rect width="1600" height="1200" fill="url(#b)"/>
+  <g stroke="#C9A961" fill="none" opacity="0.24">
+    <path d="M160 760 H1440"/><path d="M160 300 H1440"/><path d="M160 430 H1440"/>
+    <path d="M160 560 H1440"/>
+    <rect x="420" y="820" width="760" height="240"/>
+  </g>
+  <g fill="#C9A961" opacity="0.18">
+    <rect x="300" y="190" width="40" height="110"/><rect x="380" y="210" width="40" height="90"/>
+    <rect x="460" y="180" width="40" height="120"/><rect x="540" y="215" width="40" height="85"/>
+  </g>
+  <g stroke="#C9A961" opacity="0.6"><path d="M64 1104 H200" stroke-width="3"/></g>
+  <g fill="#C9A961" font-family="Georgia, 'Times New Roman', serif" opacity="0.9">
+    <text x="64" y="1148" font-size="68" letter-spacing="3">Santiago Bernabeau Bar</text>
+  </g>
+  <g fill="#8a8a8a" font-family="system-ui, sans-serif">
+    <text x="64" y="1180" font-size="41" letter-spacing="2">PHOTOGRAPHY TO FOLLOW</text>
+  </g>
+</svg>

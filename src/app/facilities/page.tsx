@@ -6,14 +6,14 @@ import { PageStub } from '@/components/ui/page-stub';
 export const metadata: Metadata = {
   title: 'Facilities',
   description:
-    'The bars, the football viewing lounge, snooker and table tennis — all open 24 hours.',
+    'Two bars named for two stadiums, a lounge built around the match, and a table waiting when there is nothing on. All of it open around the clock.',
 };
 
 export default function Page() {
   return (
     <PageStub
       title="Facilities"
-      description="The bars, the football viewing lounge, snooker and table tennis — all open 24 hours."
+      description="Two bars named for two stadiums, a lounge built around the match, and a table waiting when there is nothing on. All of it open around the clock."
     />
   );
 }

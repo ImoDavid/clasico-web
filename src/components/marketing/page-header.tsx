@@ -19,8 +19,10 @@ import { MediaImage } from '@/components/ui/media-image';
  * generic-template look the brief warns against; bottom-left reads editorial and lines the
  * title up with the content beneath it.
  *
- * No parallax and no scroll effects. The image fades up once on first paint, and the
- * global `prefers-reduced-motion` rule removes even that.
+ * No parallax, no scroll effects and **no entrance animation**. The image used to fade up
+ * on first paint; that was removed on the owner's instruction that the site carry no
+ * entrance animations, and it helps the largest-contentful-paint measurement besides —
+ * the hero image is the thing that measurement is usually waiting for.
  */
 export type PageHeaderProps = {
   /** Becomes the page's single `<h1>`. The page must not render another. */
@@ -58,13 +60,7 @@ export function PageHeader({
     <section className={`relative isolate w-full overflow-hidden bg-surface-inverse ${height}`}>
       {image !== undefined && (
         <div className="absolute inset-0 -z-10">
-          <MediaImage
-            src={image.src}
-            alt={image.alt}
-            sizes="100vw"
-            priority
-            className="media-fade-in"
-          />
+          <MediaImage src={image.src} alt={image.alt} sizes="100vw" priority />
         </div>
       )}
 

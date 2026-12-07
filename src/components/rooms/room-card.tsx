@@ -4,8 +4,9 @@ import { ArrowRightIcon } from '@/components/ui/icons';
 import { MediaImage } from '@/components/ui/media-image';
 import type { PublicRoomCategory } from '@/lib/api/contracts';
 import { MEDIA } from '@/lib/content/media';
-import { formatMoney } from '@/lib/domain/money';
 import { bedSummary, occupancySummary, roomSizeLabel } from '@/lib/domain/room-vocabulary';
+
+import { CardRate } from './card-rate';
 
 /**
  * One room in the catalogue.
@@ -90,34 +91,5 @@ export function RoomCard({
         </div>
       </div>
     </article>
-  );
-}
-
-/**
- * The compact rate.
- *
- * Deliberately a different component from the detail page's `RateBlock`: a card has room
- * for a figure and a caveat, not for a telephone and an explanation. What the two share
- * is the rule — no rate means no number, never a dash and never an invented figure
- * (§11.5, §19.12).
- */
-function CardRate({ basePrice, currency }: { basePrice?: number | undefined; currency: string }) {
-  if (basePrice === undefined) {
-    return (
-      <p className="text-sm font-medium text-text">
-        Rate confirmed with the hotel
-        <span className="mt-0.5 block text-xs font-normal text-text-muted">
-          Call us and we will price your dates
-        </span>
-      </p>
-    );
-  }
-
-  return (
-    <p className="flex flex-wrap items-baseline gap-1.5">
-      <span className="text-xs tracking-[0.14em] text-text-muted uppercase">From</span>
-      <span className="font-display text-2xl text-text">{formatMoney(basePrice, currency)}</span>
-      <span className="text-sm text-text-muted">per night</span>
-    </p>
   );
 }

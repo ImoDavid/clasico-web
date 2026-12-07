@@ -1,4 +1,5 @@
 import { HOTEL } from '@/lib/content/hotel';
+import { CHECK_OUT_TIME } from '@/lib/domain/policy';
 import {
   type BedConfigurationItem,
   type RoomSize,
@@ -49,18 +50,65 @@ const postalAddress = {
   addressCountry: 'NG',
 } as const;
 
-/** The hotel itself, for pages that describe the property. */
-export function hotelJsonLd(): JsonLd {
+export type HotelJsonLdInput = {
+  /**
+   * **Publishable facilities only.** The caller passes `publicFacilities()`, and this
+   * function emits exactly what it is handed without filtering. That is deliberate: the
+   * visibility decision belongs in the server component, in one place, rather than being
+   * re-implemented here where the two copies could drift apart.
+   */
+  facilities: readonly { name: string; themedName?: string | undefined }[];
+};
+
+/**
+ * The hotel itself, for pages that describe the property.
+ *
+ * This is the block that produces the business panel beside a search result, which makes
+ * it the most durable thing the site publishes — anything here is quoted back at the
+ * hotel for years. What it omits is therefore as considered as what it carries:
+ *
+ * - **`checkinTime`** — never, in any form, including by reading the backend's constant.
+ *   Management has established no check-in time. `checkoutTime` without it is valid.
+ * - `starRating` — the hotel makes no such claim, and whether the site may is open (§20).
+ * - `geo`, `hasMap` — no verified Maps listing. A wrong pin is worse than no pin (§14).
+ * - `offers`, `price`, `priceRange`, `priceSpecification` — no rates. Marking up an
+ *   invented figure publishes it to every search engine (§19.12).
+ * - `numberOfRooms`, `availability` — inventory (ADR 11 §8).
+ * - `openingHoursSpecification` — management confirmed that the *facilities* run 24
+ *   hours. They confirmed nothing about reception, and inferring one is §19.21.
+ * - `sameAs` — both social URLs are unverified.
+ * - `image` — the only candidates are placeholder panels, and publishing one as the
+ *   hotel's image is a claim about the property.
+ */
+export function hotelJsonLd(input: HotelJsonLdInput, siteUrl: string): JsonLd {
+  const base = siteUrl.replace(/\/$/, '');
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Hotel',
+    // A stable node identity. Claims nothing on its own, and lets a HotelRoom reference
+    // the hotel rather than repeating its name and address.
+    '@id': `${base}/#hotel`,
     name: HOTEL.name,
     description: HOTEL.description,
+    url: `${base}/`,
     address: postalAddress,
     telephone: HOTEL.phones.map((phone) => phone.tel),
     email: HOTEL.email,
-    // No starRating: the hotel makes no such claim and whether the site may is open (§20).
-    // No geo: there is no verified Maps listing, and a wrong pin is worse than none (§14).
+    checkoutTime: CHECK_OUT_TIME,
+    ...(input.facilities.length === 0
+      ? {}
+      : {
+          amenityFeature: input.facilities.map((facility) => ({
+            '@type': 'LocationFeatureSpecification',
+            // Management's names, verbatim. The themed name is the brand ("Santiago
+            // Bernabeau Bar"); the plain one is what a consumer can actually match on,
+            // so it stays the machine-readable label and the brand becomes an alias.
+            name: facility.name,
+            ...(facility.themedName === undefined ? {} : { alternateName: facility.themedName }),
+            value: true,
+          })),
+        }),
   };
 }
 

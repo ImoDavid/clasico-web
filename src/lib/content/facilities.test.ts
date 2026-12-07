@@ -1,3 +1,6 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { extname, join, relative } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import sitemap from '@/app/sitemap';
@@ -121,5 +124,33 @@ describe('no unannounced facility reaches public output', () => {
     for (const facility of unannouncedFacilities()) {
       expect(publicSlugs).not.toContain(facility.slug);
     }
+  });
+
+  it('is unreachable from any page or component, because none imports FACILITIES', () => {
+    // `publicFacilities()` is deliberately the only export that returns facilities for
+    // rendering — there is no `allFacilities()` to reach for by mistake, and the module's
+    // own comment says a page wanting everything "has to import FACILITIES explicitly,
+    // which is greppable". This is that grep, as a test.
+    //
+    // It is output-independent: it protects every page that will ever exist, including
+    // ones nobody has written, rather than only the pages a render test happens to cover.
+    const roots = [join(process.cwd(), 'src', 'app'), join(process.cwd(), 'src', 'components')];
+
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) return walk(full);
+        return ['.ts', '.tsx'].includes(extname(entry.name)) ? [full] : [];
+      });
+
+    const files = roots.flatMap(walk);
+    expect(files.length).toBeGreaterThan(15);
+
+    const offenders = files.filter((file) => /\bFACILITIES\b/.test(readFileSync(file, 'utf8')));
+
+    expect(
+      offenders.map((file) => relative(process.cwd(), file)),
+      'A page or component references FACILITIES. Use publicFacilities(): the four unannounced facilities must not reach the HTML, the sitemap or the structured data (§11.3, §19.13).',
+    ).toEqual([]);
   });
 });

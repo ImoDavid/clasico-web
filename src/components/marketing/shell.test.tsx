@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import HomePage from '@/app/page';
 import { SkipLink } from '@/components/ui/skip-link';
 import { HOTEL } from '@/lib/content/hotel';
 
@@ -142,89 +141,12 @@ describe('SiteFooter', () => {
   });
 });
 
-describe('HomePage', () => {
-  it('has exactly one h1', () => {
-    render(<HomePage />);
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  });
-
-  it('puts its headings in order, with no level skipped', () => {
-    const { container } = render(<HomePage />);
-
-    const levels = [...container.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((heading) =>
-      Number(heading.tagName.slice(1)),
-    );
-
-    expect(levels[0]).toBe(1);
-
-    for (let index = 1; index < levels.length; index += 1) {
-      const previous = levels[index - 1] ?? 1;
-      const current = levels[index] ?? 1;
-      // A heading may go up by at most one level at a time.
-      expect(current - previous).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it('lists the six publishable facilities', () => {
-    render(<HomePage />);
-
-    for (const name of [
-      'Santiago Bernabeau Bar',
-      'Nou Camp Bar',
-      'Football Viewing Lounge',
-      'Snooker Board',
-      'Table Tennis',
-      'Rooms',
-    ]) {
-      expect(screen.getByRole('heading', { name })).toBeInTheDocument();
-    }
-  });
-
-  it('renders none of the four unannounced facilities anywhere in the markup', () => {
-    // §19.13: reaching the HTML at all is the failure — hidden with CSS is not hidden.
-    const { container } = render(<HomePage />);
-    const html = container.innerHTML;
-
-    for (const name of ['Swimming Pool', 'Pool Bar', 'Pent Bar', 'Bukka Clasico']) {
-      expect(html).not.toContain(name);
-    }
-    expect(html.toLowerCase()).not.toContain('swimming');
-  });
-
-  it('quotes no rate, because management has supplied none', () => {
-    // §19.12 makes a hard-coded or invented room rate a rejection. Every price on this
-    // site comes from data, and there is no data yet.
-    const { container } = render(<HomePage />);
-    const text = container.textContent ?? '';
-
-    expect(text).not.toContain('₦');
-    expect(text).not.toMatch(/\bNGN\b/);
-    expect(text).not.toMatch(/\bper night\b/i);
-  });
-
-  it('publishes no check-in time and no star rating', () => {
-    const { container } = render(<HomePage />);
-    const text = container.textContent ?? '';
-
-    expect(text).toMatch(/check-in time is confirmed directly with the hotel/i);
-    expect(text).not.toMatch(/check-in is at/i);
-    expect(text).not.toMatch(/\bfive[- ]star\b/i);
-  });
-
-  it('points its booking call to action at the funnel', () => {
-    render(<HomePage />);
-    expect(screen.getByRole('link', { name: /book a room/i })).toHaveAttribute('href', '/book');
-  });
-
-  it('gives the hero region a reachable phone number', () => {
-    const { container } = render(<HomePage />);
-    const telLinks = [...container.querySelectorAll('a[href^="tel:"]')];
-    expect(telLinks.length).toBeGreaterThan(0);
-  });
-
-  it('describes the hotel in management’s own words', () => {
-    render(<HomePage />);
-    const main = screen.getByText(/legendary football rivalry/i);
-    expect(within(main).getByText(/Real Madrid and Barcelona/i)).toBeInTheDocument();
-  });
-});
+/**
+ * `describe('HomePage')` used to live here.
+ *
+ * It moved to `src/app/page.test.tsx` when the home page started fetching its rooms and
+ * became an async server component. That suite renders the whole composed page under
+ * three fixture scenarios, which is what the §11.3 "the four unannounced facilities
+ * appear nowhere" proof actually requires. This file is the shell: the skip link, the
+ * header and the footer.
+ */

@@ -7,10 +7,13 @@ The site has two jobs, in this order: take a booking, and make the hotel look li
 somewhere worth staying. There is no third job — no blog, no loyalty programme, no guest
 accounts, no dashboard.
 
-**Status: phase 0 complete.** The shell is typed, tested, budgeted and accessible, and it
-deploys. The eight marketing pages are phase 1 (one per sub-phase) and the booking funnel
-is phase 2. Every route in the information architecture exists and renders a deliberate
-stub, so the shell can be reviewed by walking the site.
+**Status: home, rooms and room detail are built.** The shell is typed, tested, budgeted
+and accessible, and it deploys. `/`, `/rooms` and `/rooms/[slug]` are real pages; the
+remaining marketing pages and the booking funnel are still deliberate stubs, so the whole
+information architecture can be reviewed by walking the site.
+
+The home page carries the site's only application JavaScript — 6.5 KB for the rooms
+carousel, built so the rail still works without it. Everything else is server-rendered.
 
 ## Running it
 
@@ -154,7 +157,8 @@ manual pass. Say plainly in a PR which of the two you have done.
 ## Performance budgets
 
 Enforced on every build, not audited later. `scripts/check-budget.ts` measures first-load
-JavaScript per route (gzipped) and fails the build when a route goes over. Lighthouse CI
+JavaScript per route (gzipped) from the prerendered HTML — what a visitor landing on that
+route actually downloads — and fails the build when a route goes over. Lighthouse CI
 asserts LCP, CLS and the category scores on a throttled mobile profile.
 
 The byte budgets differ from the build prompt's §13 figures, with the owner's approval and
@@ -162,6 +166,12 @@ measurements, because React plus the Next App Router runtime is ~130.5 KB gzippe
 any of our code exists. The reasoning is in
 [docs/design-deviations.md](docs/design-deviations.md). The report prints
 app-attributable JS alongside the total, which is the number this codebase controls.
+
+**The measured framework floor is 137.5 KB, not the 130.5 KB first recorded.** The earlier
+figure came from a manifest-based measurement that counted only the shared bootstrap and
+reported every route as identical; it could not see a route's own chunks. The home page is
+therefore at 144 KB against its 145 KB marketing budget — within it, but with roughly 1 KB
+of headroom. The next feature needing JavaScript on `/` is a decision, not a drop-in.
 
 **INP is not measured.** It is a field metric and cannot be measured in a lab; Lighthouse
 proxies it with Total Blocking Time, and that is what CI asserts.
