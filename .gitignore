@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+
+# Environment: never commit a real one. .env.example is the documented template.
+.env
+.env.local
+.env.*.local
+
+# Test and tooling output
+coverage/
+.lighthouseci/
+*.tsbuildinfo
+
+# Editor and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+npm-debug.log*

@@ -1,0 +1,110 @@
+import { MediaImage } from '@/components/ui/media-image';
+
+/**
+ * The page header every main page opens with.
+ *
+ * One component, used everywhere — adding it to About, Contact, Facilities or Policies as
+ * those pages are built is a single element with three props, not a structure to recreate.
+ * Height, typography, alignment and the scrim are fixed here precisely so they cannot
+ * drift page to page.
+ *
+ * **The legibility comes from the scrim, not from the photograph.** A two-stop gradient
+ * sits over a solid dark base, heaviest at the bottom where the text is. That is a
+ * deliberate choice rather than a stylistic one: the hotel has no photographs yet, so the
+ * images that will eventually sit here cannot be contrast-checked, and a header that only
+ * reads well over a dark picture is a header that fails the first time somebody supplies
+ * a bright one. The text keeps its 4.5:1 regardless of what lands behind it.
+ *
+ * Content is bottom-left on the page grid rather than centred. Centred hero type is the
+ * generic-template look the brief warns against; bottom-left reads editorial and lines the
+ * title up with the content beneath it.
+ *
+ * No parallax and no scroll effects. The image fades up once on first paint, and the
+ * global `prefers-reduced-motion` rule removes even that.
+ */
+export type PageHeaderProps = {
+  /** Becomes the page's single `<h1>`. The page must not render another. */
+  title: string;
+  /** Small gold label above the title. */
+  eyebrow?: string;
+  /** One short paragraph. Capped at `--measure` so it never runs the full width. */
+  description?: string;
+  /**
+   * Omit for the tonal fallback — which is a designed state, not an empty band. A
+   * placeholder is registered in `lib/content/media.ts`, so the build gate still knows
+   * about it.
+   */
+  image?: { src: string; alt: string };
+  /** `compact` roughly halves the height, for task pages where content matters more. */
+  size?: 'full' | 'compact';
+  /** Optional slot beneath the text — a breadcrumb, a search form, a call to action. */
+  children?: React.ReactNode;
+};
+
+export function PageHeader({
+  title,
+  eyebrow,
+  description,
+  image,
+  size = 'full',
+  children,
+}: PageHeaderProps) {
+  // clamp() rather than breakpoints, so the header scales continuously between a 390px
+  // phone and a wide desktop instead of jumping at two arbitrary widths.
+  const height =
+    size === 'compact' ? 'min-h-[clamp(9rem,18vw,14rem)]' : 'min-h-[clamp(18rem,34vw,28rem)]';
+
+  return (
+    <section className={`relative isolate w-full overflow-hidden bg-surface-inverse ${height}`}>
+      {image !== undefined && (
+        <div className="absolute inset-0 -z-10">
+          <MediaImage
+            src={image.src}
+            alt={image.alt}
+            sizes="100vw"
+            priority
+            className="media-fade-in"
+          />
+        </div>
+      )}
+
+      {/*
+        The scrim. Two layers, both pointer-transparent:
+        - a flat wash that guarantees a floor of darkness over any image;
+        - a gradient that deepens towards the bottom, where the text sits.
+        Together they hold the title at 4.5:1 over anything, including a white photograph.
+      */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-neutral-950/45" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-gradient-to-t from-neutral-950 via-neutral-950/70 to-neutral-950/25"
+      />
+
+      <div
+        className={`mx-auto flex h-full max-w-(--container-page) flex-col justify-end px-4 md:px-6 ${
+          size === 'compact' ? 'py-6 md:py-8' : 'py-10 md:py-14'
+        } ${height}`}
+      >
+        {eyebrow !== undefined && (
+          <p className="text-xs font-semibold tracking-[0.2em] text-text-accent-on-inverse uppercase">
+            {eyebrow}
+          </p>
+        )}
+
+        <h1
+          className={`mt-3 text-text-on-inverse ${
+            size === 'compact' ? 'text-2xl md:text-3xl' : 'text-4xl md:text-5xl'
+          }`}
+        >
+          {title}
+        </h1>
+
+        {description !== undefined && (
+          <p className="mt-4 max-w-(--measure) text-lg text-text-muted-on-inverse">{description}</p>
+        )}
+
+        {children !== undefined && <div className="mt-6">{children}</div>}
+      </div>
+    </section>
+  );
+}

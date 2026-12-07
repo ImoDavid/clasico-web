@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A second push to the same branch supersedes the first; no point burning minutes on a
+# commit nobody is waiting for any more.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: typecheck, lint, format, test, build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Exactly the sequence `npm run check` runs locally (§16.2). Kept as separate
+      # steps so a failure names itself in the job summary instead of hiding inside one
+      # opaque script.
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Test
+        run: npm run test
+
+      # Runs the placeholder content gate and the first-load JS budget gate as part of
+      # the build, so weight and unflagged stand-ins fail here rather than in review.
+      - name: Build
+        run: npm run build
+        env:
+          HOTEL_API_BASE_URL: http://localhost:3000/api/v1
+          HOTEL_API_ADAPTER: fixture
+          NEXT_PUBLIC_SITE_URL: http://localhost:3001
+          ALLOW_PLACEHOLDER_MEDIA: 'true'
+          SHOW_UNCONFIRMED_POLICY_COPY: 'false'
+
+      # §15. Advisory rather than blocking: a transitive advisory with no patch should
+      # not stop a content fix from shipping, but it must be visible.
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      - name: Check docs/content-pending.md is current
+        run: |
+          npm run content:pending
+          git diff --exit-code docs/content-pending.md || {
+            echo "::error::docs/content-pending.md is stale. Run 'npm run content:pending' and commit the result."
+            exit 1
+          }
+
+  lighthouse:
+    name: performance budgets
+    runs-on: ubuntu-latest
+    needs: check
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          HOTEL_API_BASE_URL: http://localhost:3000/api/v1
+          HOTEL_API_ADAPTER: fixture
+          NEXT_PUBLIC_SITE_URL: http://localhost:3001
+          ALLOW_PLACEHOLDER_MEDIA: 'true'
+          SHOW_UNCONFIRMED_POLICY_COPY: 'false'
+
+      # Pinned by exact version and run from the registry rather than added to
+      # devDependencies: Lighthouse CI only ever runs here, and §16.1 says not to put a
+      # dependency in every developer's node_modules for a job that does not need it.
+      - name: Assert budgets on a throttled mobile profile
+        run: npx --yes @lhci/cli@0.16.1 autorun
+        env:
+          HOTEL_API_BASE_URL: http://localhost:3000/api/v1
+          HOTEL_API_ADAPTER: fixture
+          NEXT_PUBLIC_SITE_URL: http://localhost:3001
+          ALLOW_PLACEHOLDER_MEDIA: 'true'
+          SHOW_UNCONFIRMED_POLICY_COPY: 'false'
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          if-no-files-found: ignore

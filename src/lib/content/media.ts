@@ -1,0 +1,100 @@
+/**
+ * The image registry (§11.2).
+ *
+ * **The hotel has no photography yet.** Management authorised temporary demo images, and
+ * the failure mode this module exists to prevent is a stand-in quietly becoming the
+ * hotel's homepage for a year because nobody could find it again.
+ *
+ * So every image the site owns is declared here with `isPlaceholder` and `usedOn`, and:
+ *
+ * - `scripts/check-placeholders.ts` fails a production build when a placeholder is
+ *   registered and `ALLOW_PLACEHOLDER_MEDIA` is not explicitly `true`;
+ * - `scripts/generate-content-pending.ts` reads this registry, so `docs/content-pending.md`
+ *   lists every stand-in and where it renders without anyone maintaining that list by hand.
+ *
+ * The stand-ins are deliberately **drawn placeholders, not stock photographs**. A stock
+ * photo of someone else's hotel is a claim about this one, and §3.4 asks the design to be
+ * honest about the assets that exist — a visibly provisional panel is honest, costs almost
+ * no bytes, and cannot be mistaken for the property.
+ *
+ * Room-category galleries are **not** here: those come from the API (Cloudinary) and
+ * carry the backend's own `altText`.
+ */
+
+export type MediaRef = {
+  /** Stable key, used by the pending-content report. */
+  id: string;
+  src: string;
+  /**
+   * Meaningful alternative text, or `''` for a decorative image (§12.4).
+   * A placeholder's alt text describes what will eventually be there.
+   */
+  alt: string;
+  width: number;
+  height: number;
+  isPlaceholder: boolean;
+  /** Where this renders, so a replacement can be checked in place. */
+  usedOn: string;
+  /** What management still owes for this slot. */
+  note?: string;
+};
+
+const PLACEHOLDER_NOTE = 'Awaiting real photography from management.';
+
+export const MEDIA = {
+  ogDefault: {
+    id: 'og-default',
+    src: '/placeholder/og-default.svg',
+    alt: '',
+    width: 1200,
+    height: 630,
+    isPlaceholder: true,
+    usedOn: 'Default OpenGraph image for pages without one of their own',
+    note: 'Needs a real photograph of the property, or a designed card once a logo exists.',
+  },
+
+  roomGeneric: {
+    id: 'room-generic',
+    src: '/placeholder/room.svg',
+    alt: 'Photography of this room is coming soon',
+    width: 1600,
+    height: 1067,
+    isPlaceholder: true,
+    usedOn: 'Fallback for a room category whose gallery is empty',
+    note: PLACEHOLDER_NOTE,
+  },
+
+  roomsHeader: {
+    id: 'rooms-header',
+    src: '/placeholder/header-rooms.svg',
+    alt: '',
+    width: 2400,
+    height: 1000,
+    isPlaceholder: true,
+    usedOn: 'Background of the page header on /rooms',
+    note: 'Needs a wide photograph of a room interior or the property. Must not show the pool, which is an unannounced facility.',
+  },
+
+  facilityGeneric: {
+    id: 'facility-generic',
+    src: '/placeholder/facility.svg',
+    alt: 'Photography of this facility is coming soon',
+    width: 1200,
+    height: 800,
+    isPlaceholder: true,
+    usedOn: 'Fallback for a facility with no photograph',
+    note: PLACEHOLDER_NOTE,
+  },
+} as const satisfies Record<string, MediaRef>;
+
+export type MediaKey = keyof typeof MEDIA;
+
+/** Every registered image. */
+export function allMedia(): readonly MediaRef[] {
+  return Object.values(MEDIA);
+}
+
+/** The stand-ins. Empty is the goal; the build gate exists to keep that honest. */
+export function placeholderMedia(): readonly MediaRef[] {
+  return allMedia().filter((media) => media.isPlaceholder);
+}

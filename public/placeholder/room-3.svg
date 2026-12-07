@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" role="img" aria-label="Photography to follow">
+  <defs>
+    <linearGradient id="g4" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#17150f"/><stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <radialGradient id="b4" cx="0.5" cy="0.78" r="0.75">
+      <stop offset="0" stop-color="#C9A961" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#C9A961" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#g4)"/>
+  <rect width="1600" height="1200" fill="url(#b4)"/>
+  <g stroke="#C9A961" fill="none" opacity="0.26">
+    <path d="M0 440 H1600" stroke-width="1"/>
+    <path d="M420 0 V1200" stroke-width="1"/>
+    <rect x="420" y="440" width="520" height="470" stroke-width="1.5"/>
+  </g>
+  <g stroke="#C9A961" fill="none" opacity="0.5">
+    <path d="M120 1060 H420" stroke-width="2"/>
+  </g>
+  <text x="120" y="1128" fill="#8d8a80" font-family="system-ui,sans-serif" font-size="30" letter-spacing="5" opacity="0.75">PHOTOGRAPHY TO FOLLOW</text>
+</svg>

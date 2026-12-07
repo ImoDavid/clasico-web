@@ -1,0 +1,150 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  /* Mobile-first means the base styles ARE the mobile styles (§4). Nothing in
+     this file uses `max-width`; complexity is added upward with `min-width`. */
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+  }
+
+  html {
+    /* Smooth scrolling is a preference, not a default — it fights
+       `prefers-reduced-motion` and makes skip links feel broken. */
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    /* No horizontal scroll at any viewport, ever (§4). This is the backstop;
+       the real fix is always the offending child. */
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    /* Display type at size needs tighter tracking than the browser default. */
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* One visible focus style for everything, meeting the 3:1 floor against both
+     the light and the inverse surface. `outline: none` without an equal or
+     better replacement is a rejection (§19.18), so the replacement lives here
+     where it cannot be forgotten. */
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+    border-radius: var(--radius-sm);
+  }
+
+  /* Only suppress the ring for pointer users who did not ask for it — never for
+     keyboard users. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Media never overflows its column, and always reserves its space. */
+  img,
+  video,
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Honour a reduced-motion request by REMOVING motion, not shortening it
+     (§12.5). `0.01ms` rather than `0s` so transition-end handlers still fire. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* The skip link: present for everyone, visible only once focused. Not
+     `display: none` — a hidden element is not focusable, which would defeat it. */
+  .skip-link {
+    position: absolute;
+    left: var(--space-2);
+    top: var(--space-2);
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    background-color: var(--surface-raised);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    font-weight: 600;
+    transform: translateY(calc(-100% - var(--space-4)));
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  /* Every interactive control is at least 44×44px with an 8px gap to its
+     neighbours (§4). A control that needs to look smaller keeps the target and
+     shrinks its ink, rather than shrinking the target. */
+  .tap-target {
+    min-height: var(--tap-target);
+    min-width: var(--tap-target);
+  }
+
+  /* A single settle on first paint, for a large image arriving behind header
+     text. `both` holds the opening frame so the image cannot flash at full
+     opacity before the animation starts. The global reduced-motion rule above
+     collapses the duration, which is what removes it rather than shortening it. */
+  .media-fade-in {
+    animation: media-fade-in var(--duration-slow) var(--ease-entrance) both;
+  }
+
+  @keyframes media-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Two lines, then an ellipsis. Keeps every card in a grid the same height
+     without fixing a pixel height that breaks when the font does. */
+  .clamp-2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}

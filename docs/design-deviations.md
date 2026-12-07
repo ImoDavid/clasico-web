@@ -1,0 +1,370 @@
+# Design deviations
+
+**For the Hotel Manager.** The approver does not read code, so every entry says what
+changed, why, and whether it can be undone.
+
+Build prompt §3 makes a Figma file a reference and not an authority, and makes improving
+on it a standing instruction rather than a liberty. This log is what makes that
+reviewable: one entry per meaningful departure.
+
+The log has two parts. The **first** records design decisions taken before any design was
+shared — phase 0 was built without one, so those entries give the reasoning rather than a
+departure. The **second**, from "The Accommodations & Rates Figma draft" onwards, records
+genuine departures from the draft supplied for the rooms-and-rates page.
+
+Judged, in order, against §3's tests: does it convert, is it faster on a mid-range Android
+on mobile data, is it more accessible, is it more honest, is it more coherent, does it hold
+the brand.
+
+---
+
+## One palette, light-dominant, with deliberate black sections
+
+**Figma:** n/a — no file shared.
+**Shipped:** Off-white page surfaces with near-black ink and gold as an accent, plus
+full-black sections for the hero, calls to action and the footer. No dark mode, and no
+`prefers-color-scheme` switching.
+
+**Why:** §12.1 demands an explicit decision and warns that half-done dark mode is worse
+than none. A single palette is one set of contrast pairs to verify rather than two, which
+is the difference between accessibility being checked and being claimed. Light surfaces
+also read better for the long-form policy pages, and are kinder to photography that does
+not exist yet — the black sections are what keep the brand reading as black-and-gold
+without doubling the work.
+
+**Reversible:** yes. Every colour is a semantic token in one file
+(`src/styles/tokens.css`); adding a dark set means adding a second block there, not
+touching components.
+
+---
+
+## Gold is split into three tokens with three separate jobs
+
+**Figma:** n/a.
+**Shipped:** `--gold-400` for surfaces to sit text **on**, `--gold-500` for the focus ring
+and non-text brand marks only, and `--gold-600` for gold **as text**. A component may not
+pick a gold; it names a semantic token.
+
+**Why:** this is the specific trap §12.4 names — "gold on white usually fails". Measured:
+the reference gold carries only **3.38:1** against white, which clears the 3:1 floor for a
+focus ring or a rule but fails the 4.5:1 floor for body text. Using one gold for both is
+how gold palettes end up shipping unreadable text. The darker gold measures **4.82:1** on
+white and the surface gold **7.97:1** against the ink that sits on it.
+
+These are the same values already proven in the staff admin UI, so the two products stay
+visually consistent and the contrast work was not re-derived.
+
+**Reversible:** yes, but the split should not be collapsed — doing so reintroduces a
+WCAG failure.
+
+---
+
+## The mobile menu is a plain disclosure, not a scripted modal
+
+**Figma:** n/a.
+**Shipped:** the navigation collapses into a native `<details>` panel on narrow
+viewports. **"Book now" stays outside it**, in the header bar, at every width.
+
+**Why:** it works before JavaScript has loaded, which on Uyo mobile data is the common
+case rather than an edge case; it is keyboard-operable and announced correctly by browsers
+with no code of ours; and because it is not modal it needs no focus trap and no focus
+restoration, which are the two things hand-built menus get wrong. It also let us ship
+phase 0 with no UI component dependency at all.
+
+Keeping "Book now" out of the menu is a conversion decision: booking is the only revenue
+path on the site, so it should never be behind a tap.
+
+**Reversible:** yes. If a design calls for an overlay menu, the Radix dialog primitive
+goes in at that point.
+
+---
+
+## Placeholder images are drawn panels, not stock photography
+
+**Figma:** n/a.
+**Shipped:** where a photograph is missing, a visibly provisional gold-on-black panel
+reading "Placeholder", registered in `src/lib/content/media.ts` with `isPlaceholder: true`.
+A production build **fails** while any of them is registered unless
+`ALLOW_PLACEHOLDER_MEDIA=true` is set deliberately.
+
+**Why:** management authorised temporary demo photographs, and the honest reading of that
+is a stand-in that cannot be mistaken for the property. A stock photograph of another
+hotel is a claim about this one, and the failure mode §11.2 describes — a demo photo
+becoming the hotel's homepage for a year because nobody could find it again — is prevented
+by the build gate, not by good intentions. The panels also weigh almost nothing, which
+helps the page budget.
+
+**Reversible:** yes, and the intention is that it is reversed. Replacing a placeholder is
+one entry in one registry.
+
+---
+
+## First-load JavaScript budgets re-baselined to the framework floor
+
+**Figma:** n/a — this is a deviation from the build prompt's §13, not from a design.
+**Figures in §13:** ≤100 KB gzipped first-load JS for marketing routes, ≤140 KB for the
+booking funnel.
+**Shipped:** ≤145 KB marketing, ≤175 KB funnel, enforced on every build.
+
+**Why:** the numbers in §13 are not reachable with the stack §6.2 mandates. React 19 plus
+the Next.js 16 App Router client runtime is **130.5 KB gzipped on every route before a
+single line of our own code exists**. Measured both ways — the Turbopack and webpack
+builders agree within 5 KB — and after excluding the ~39 KB polyfill bundle, which carries
+the `noModule` attribute and is therefore never downloaded by any browser this site
+targets.
+
+So the marketing budget was unreachable by 30 KB on an empty page, and the funnel's 140 KB
+left about 9 KB for a date picker, a price summary and form state.
+
+The budgets above are that measured floor plus a real allowance for our own code, so the
+gate still does its job: it fails the build when a page gets heavy. To keep that honest the
+report prints **app-attributable** JavaScript alongside the total — the figure this
+codebase actually controls, and the one that creeps. Today every route reports `+0.0 KB`.
+
+The rest of §13 is unchanged and still enforced: LCP, CLS and the Lighthouse scores are
+asserted on a throttled mobile profile, and because the pages are server-rendered those
+user-facing metrics are not in the same difficulty as the byte budget.
+
+**Approved by:** the project owner, in session, after being shown the measurements.
+**Reversible:** the numbers are two constants in `scripts/check-budget.ts`. Reaching
+§13's original figures would mean changing framework, which §6.2 reserves as a decision to
+be raised rather than taken.
+
+---
+
+## The home page is deliberately thin in phase 0
+
+**Figma:** n/a.
+**Shipped:** a hero, the six publishable facilities, and the address. No search widget, no
+featured rooms, no gallery.
+
+**Why:** §18 puts the real home page at sub-phase **1.3** and calls it "assembly, not
+invention" — it is meant to reuse the room card from 1.2 and the search widget from the
+funnel's entry points. Building those here would be building 1.1 and 1.2 out of order and
+would invent components the later pages then have to live with.
+
+What this page does carry is only facts management has confirmed: the hotel's own
+description of itself, the six approved facility names and descriptions, the address and
+the phone numbers. No rate, no check-in time, no star rating.
+
+**Reversible:** n/a — it is scheduled work, not a decision.
+
+---
+
+# The "Accommodations & Rates" Figma draft
+
+The first design input this project has had: two screens of a rooms-and-rates page. §3
+makes it a reference and a starting point, **not** the source of truth, with a standing
+instruction to improve on it.
+
+Much of it is good and has been kept — the editorial hero, the prominent search as the
+funnel's entry, the alternating card rhythm, a "why stay here" section, a group enquiry
+band. The entries below are the departures, each with its reason.
+
+The draft describes `/rooms`, which is sub-phase **1.2**. Sub-phase **1.1**, the room
+detail page, was built first because §18 fixes that order; the draft settled the shared
+vocabulary it uses.
+
+## The live inventory calendar is removed
+
+**Draft:** two month calendars side by side, every day showing a per-night price, with
+days marked "Fully Booked" and a legend for peak-season rates.
+**Shipped:** nothing of the kind. Availability will be answered for the dates a guest
+actually searches — which rooms can take that stay, and when one cannot, whether the dates
+are full or the room is too small, each with the fix offered.
+
+**Why:** ADR 11 is explicit that the public surface may not report inventory — _"a public
+endpoint that reports inventory counts hands a competitor the hotel's occupancy every
+morning."_ A two-month day-by-day occupancy map is the most complete version of that leak
+available: anyone could read the hotel's forward bookings every morning without making an
+enquiry.
+
+The per-day prices compound it. Management has supplied no rates at all, and whether rates
+vary by season is listed as not yet confirmed — so every figure in that calendar would have
+been invented.
+
+**Reversible:** no, and it should not be. This is a constraint from the architecture
+record, not a design preference.
+
+## Nothing names a swimming pool
+
+**Draft:** "Heated Lap Pool & Garden Cabanas" used both as a room name and as a headline
+feature; "Wellness & Pool Access" in the hero; "Valet & Pool EV Charging" among the
+features.
+**Shipped:** none of these appear anywhere.
+
+**Why:** the Swimming Pool and the Pool Bar are two of the four facilities management
+instructed us to keep hidden from the public site until they are ready to announce them.
+A facility that is not announced cannot appear in the page, and hiding it with styling is
+not hiding it — a test asserts the four names appear in no rendered output.
+
+**Reversible:** yes, the moment management says the word. One flag per facility.
+
+## Invented facilities and promises are removed
+
+**Draft:** "Gigabit Fibre Infrastructure", "Private Cinema & Media Suite", "Valet & Pool EV
+Charging", "Best Rate Guarantee", "Bespoke Concierge 24/7", "Priority Booking Enabled",
+"Twelve curated luxury rooms and master suites".
+**Shipped:** none of them. The pages name the six facilities the hotel actually has, and
+make no commercial promise management has not made.
+
+**Why:** these are facts about a business, and the hotel would be held to them. "Best Rate
+Guarantee" is a commercial and arguably legal commitment. "Twelve rooms" is both an
+invented number and a statement about inventory, and room categories and counts are still
+pending from management.
+
+**Reversible:** yes — each becomes true the moment management confirms it.
+
+## The newsletter signup is removed
+
+**Draft:** an email capture field in the footer.
+**Shipped:** nothing. The footer offers the telephone, the address and the policies.
+
+**Why:** it collects personal data with no consent mechanism, no privacy basis stated and
+nowhere for the data to go. Nigeria's NDPA is a live obligation and "we added it because
+the template had one" is not a defence. It is also outside the two jobs this site has.
+
+**Reversible:** yes, once there is a consent mechanism, a destination for the addresses and
+an instruction from management.
+
+## Stock resort photography is replaced by visible placeholders
+
+**Draft:** palm trees and a lit infinity pool at dusk.
+**Shipped:** the provisional placeholder panels, and layouts built to hold up without
+strong imagery.
+
+**Why:** those are photographs of somewhere else, and published on this site they would be
+a claim about this hotel. One of them is a pool. §11.2's test is that when real
+photography arrives the design should get _better_, not finally become possible.
+
+**Reversible:** yes, and intended to be. Replacing a placeholder is one entry in one
+registry.
+
+## The identity is put back
+
+**Draft:** "Sanctuary by refinement", "restorative tranquility and effortless elegance" —
+a generic minimal-luxury template that could be any hotel anywhere.
+**Shipped:** the same restraint and the same black-and-gold palette, but the hotel's own
+character carried in the copy: the bars named as what they are, the facilities framed
+around arriving late after a match, the games treated as a real reason to stay.
+
+**Why:** §3.6 names this exact failure — "a sports-themed hotel in Uyo with a black and
+gold palette, not a generic minimal-luxury template… lean into the theme with craft, not
+with club crests you have no licence to use." The hotel's own description of itself leads
+with the Real Madrid–Barcelona rivalry. A draft that mentions none of it is describing a
+different business.
+
+No club crests, names or marks are used anywhere — the hotel has no licence for them.
+
+**Reversible:** yes; it is copy and structure, not a rebuild.
+
+## The room gallery is a grid, not a carousel
+
+**Draft:** a wide hero image per room.
+**Shipped:** a primary image with the remaining photographs beneath it — a scroll-snap row
+on a phone, a grid on wider screens.
+
+**Why:** a carousel hides most of what it holds, needs JavaScript, a keyboard contract and
+focus management, and would show fewer photographs at once than a grid does. Avoiding it
+keeps the whole room page server-rendered: **the page ships no application JavaScript at
+all**, which the budget report confirms at +0.0 KB.
+
+**Reversible:** yes, if a room ever has enough photographs to justify one.
+
+## The rate has a designed "no rate" state
+
+**Draft:** every room shows a price.
+**Shipped:** rooms show a price when there is one. When there is not — which is every room
+today — the page says the rate is confirmed directly with the hotel and offers both
+telephone numbers as one tap.
+
+**Why:** management has supplied no rates. A dash reads as a broken page and an invented
+figure is worse: §11.5 calls a plausible-looking placeholder rate "the worst possible
+placeholder". The call-to-action changes wording to match, because "Book now" implies a
+price the page has not been able to show.
+
+**Reversible:** n/a — the priced state is already built and takes over the moment real
+rates arrive.
+
+## The search bar is a form, not a filter
+
+**Draft:** a bar across the page with Check In, Check Out, Guests ("2 Guests, Double") and
+Sort By ("Recommended"), filtering the list below it.
+**Shipped:** the same bar, as a plain form that takes you to the booking search. The
+catalogue below it always shows every room.
+
+**Why:** filtering the catalogue by party size would mislead. A room's occupancy limit is
+per room, not per party — so a family of four, looking at a hotel whose largest room sleeps
+four, would be told "no rooms match" when two rooms would house them comfortably. They
+would conclude the hotel is too small and leave. Instead every room says plainly who it
+sleeps, and the party size is carried into the booking search, which knows about
+availability and about booking more than one room.
+
+"Sort by: Recommended" was dropped with it. A recommended order is an editorial claim about
+which room a guest should take, and nobody has made that claim.
+
+**Reversible:** yes, if management wants a particular ordering — but it should be a
+decision, not a default.
+
+## The date fields are the phone's own date picker
+
+**Draft:** a bespoke calendar.
+**Shipped:** native date inputs.
+
+**Why:** on a phone this _is_ the platform picker — thumb-sized, already translated,
+already accessible, and familiar. It also produces exactly the date format the booking
+system expects, so nothing is parsed or reformatted between the guest and the hotel. §4
+warns specifically against shipping a heavyweight desktop calendar to a phone.
+
+A richer range picker, showing nights and prices together, belongs in the booking flow
+where the prices are actually known.
+
+**Reversible:** yes.
+
+## Guests are counted properly
+
+**Draft:** one control reading "2 Guests, Double".
+**Shipped:** three: rooms, adults per room, children per room — with a note that children
+are free but still count towards how many a room sleeps.
+
+**Why:** the draft's control mixed up how many people are coming with what bed they want,
+and they are different questions. Rooms have three separate limits — total, adults,
+children — and a booking that ignores them is refused at the end, after the guest has
+filled everything in.
+
+**Reversible:** yes, though the three figures are what the booking system needs.
+
+## The room count is not published
+
+**Draft:** "Displaying N options" above the list, and "twelve curated rooms" in the hero.
+**Shipped:** neither.
+
+**Why:** the same reason the availability calendar went. How much the hotel has is
+commercial information, and management has not confirmed the categories or their counts in
+any case.
+
+**Reversible:** yes for a simple "showing all rooms" line, if it is ever useful.
+
+## Two states the draft did not have
+
+**Shipped, and new:** a catalogue with no rooms in it says so and offers the telephone,
+rather than rendering an empty page. And while no rates are published, the page says that
+once, near the top, with both numbers — rather than repeating a caveat on every card.
+
+**Why:** both are the real state of things today. Management has confirmed neither the
+room list nor the rates, and a page that silently shows nothing looks broken rather than
+honest.
+
+**Reversible:** n/a — they disappear on their own when the content arrives.
+
+## The corporate band says what is actually true
+
+**Draft:** "Tailored Team & Corporate Delegations", with a "Contact Trade Concierge"
+button.
+**Shipped:** "Booking for a group?" — call us, and we will sort it out directly.
+
+**Why:** there is no trade concierge and no group booking flow. What there is, is a
+telephone and someone who will take several rooms at once, which is genuinely quicker than
+booking them one by one. The band keeps its place in the page and tells the truth.
+
+**Reversible:** yes, when a group flow exists.

@@ -1,0 +1,65 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "allowJs": false,
+    "noEmit": true,
+    "incremental": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    /* The scripts in scripts/ are run directly by Node 24's type stripping, which
+       requires the real `.ts` specifier on a relative import. Safe here because
+       `noEmit` is on — nothing is compiled, so no emitted import can be wrong. */
+    "allowImportingTsExtensions": true,
+    /* Strictness. Mirrors clasicobackend/tsconfig.json so the two repos fail on the
+       same mistakes. `exactOptionalPropertyTypes` is the sharp one: it pairs with the
+       API's omitted-not-null convention, so write `...(x === undefined ? {} : { x })`
+       rather than `{ x: undefined }`. */
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "forceConsistentCasingInFileNames": true,
+    /* Explicit rather than relying on automatic @types discovery: `process` is read in
+       exactly one module (src/lib/env.ts) and a silent loss of the Node globals there
+       would surface as a confusing "Cannot find name 'process'". */
+    "types": ["node"],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src",
+    "scripts",
+    "next.config.ts",
+    "vitest.config.ts",
+    /* vitest.setup.ts is not optional here: importing
+       '@testing-library/jest-dom/vitest' is what registers the matcher types, so
+       leaving it out makes `toBeInTheDocument` a type error in every component test. */
+    "vitest.setup.ts",
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  /* `.next/dev/types` is deliberately NOT included. Next generates a route validator
+     there that trips `noUnusedLocals` and `noUnusedParameters` — rules we keep on for
+     our own code. The build must not fail over a file we neither wrote nor can fix, and
+     the build-time route types under `.next/types` are still checked. Next re-adds the
+     entry when it rewrites this file; remove it again. */
+  "exclude": ["node_modules", ".next/dev"]
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Facility photography to follow">
+  <rect width="1200" height="800" fill="#141414"/>
+  <g fill="none" stroke="#A88742" stroke-width="2" opacity="0.55">
+    <rect x="16" y="16" width="1168" height="768"/>
+  </g>
+  <g fill="#A88742" font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="600" y="394" font-size="50" letter-spacing="6">PLACEHOLDER</text>
+  </g>
+  <g fill="#8a8a8a" font-family="system-ui, sans-serif" text-anchor="middle">
+    <text x="600" y="458" font-size="26" letter-spacing="2">Facility photography to follow</text>
+  </g>
+</svg>

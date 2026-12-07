@@ -1,0 +1,225 @@
+/* ===========================================================================
+   The single source of visual truth (build prompt §12).
+
+   A hard-coded hex, a magic spacing value or a one-off font size in a component
+   is a defect. Components consume SEMANTIC tokens only — never a ramp step
+   directly — so a palette change happens here and nowhere else.
+
+   One palette, light-dominant. There is no `prefers-color-scheme` block and no
+   dark variant: §12.1 requires an explicit decision and warns that half-done
+   dark mode is worse than none. The brand still reads as black-and-gold through
+   deliberate inverse sections (hero, CTA bands, footer), which is what
+   `--surface-inverse` is for.
+   =========================================================================== */
+
+:root {
+  /* --- Neutral ramp -------------------------------------------------------
+     A real ramp, not three greys guessed per component. Hue-neutral on purpose:
+     a warm grey next to gold reads as dirty rather than as warm. */
+  --neutral-0: oklch(1 0 0); /* white */
+  --neutral-25: oklch(0.985 0 0); /* off-white page ground */
+  --neutral-50: oklch(0.97 0 0);
+  --neutral-100: oklch(0.94 0 0);
+  --neutral-200: oklch(0.906 0 0); /* borders */
+  --neutral-300: oklch(0.85 0 0);
+  --neutral-400: oklch(0.708 0 0);
+  --neutral-500: oklch(0.556 0 0); /* muted text: 4.6:1 on white */
+  --neutral-600: oklch(0.44 0 0);
+  --neutral-700: oklch(0.35 0 0);
+  --neutral-800: oklch(0.269 0 0);
+  --neutral-900: oklch(0.205 0 0);
+  --neutral-950: oklch(0.145 0 0); /* ink, and the inverse surface */
+
+  /* --- Gold --------------------------------------------------------------
+     Gold fails as a palette when one value is used for both text and fill,
+     because the two have different contrast floors (§12.1, §12.4). Three steps,
+     three jobs, and they are not interchangeable. Figures are measured against
+     the surface each one is actually used on.
+
+       --gold-400  surface fill. 7.97:1 against --neutral-950 ink.
+       --gold-500  brand marks and the focus ring. 3.38:1 on white — ABOVE the
+                   3:1 floor for UI boundaries, BELOW the 4.5:1 for body text,
+                   so it must never carry text.
+       --gold-600  gold AS TEXT on a light surface. 4.82:1 on white. */
+  --gold-100: oklch(0.96 0.022 85);
+  --gold-200: oklch(0.915 0.042 85);
+  --gold-400: oklch(0.748 0.099 86.1);
+  --gold-500: oklch(0.64 0.096 83.8);
+  --gold-600: oklch(0.553 0.084 83.6);
+  --gold-700: oklch(0.45 0.07 83);
+
+  /* --- Status ------------------------------------------------------------ */
+  --red-600: oklch(0.52 0.21 27.3);
+  --red-50: oklch(0.96 0.03 27.3);
+  --green-600: oklch(0.52 0.13 150);
+  --green-50: oklch(0.96 0.03 150);
+  --amber-600: oklch(0.58 0.13 75);
+  --amber-50: oklch(0.96 0.04 75);
+
+  /* =======================================================================
+     Semantic tokens. These are what components are allowed to name.
+     ======================================================================= */
+
+  --surface: var(--neutral-25);
+  --surface-raised: var(--neutral-0); /* cards lift by being lighter than the page */
+  --surface-sunken: var(--neutral-50);
+  --surface-inverse: var(--neutral-950); /* hero, CTA bands, footer */
+  --surface-accent: var(--gold-400);
+  --surface-accent-subtle: var(--gold-100);
+
+  --text: var(--neutral-950); /* 18.1:1 on --surface */
+  --text-muted: var(--neutral-500); /* 4.6:1 on --surface */
+  --text-subtle: var(--neutral-600); /* 7.4:1 — for small print, which needs more */
+  --text-on-inverse: var(--neutral-25);
+  --text-muted-on-inverse: var(--neutral-400); /* 5.9:1 on --surface-inverse */
+  --text-on-accent: var(--neutral-950); /* 7.97:1 on --surface-accent */
+  --text-accent: var(--gold-600); /* gold as text; never --gold-500 */
+  --text-accent-on-inverse: var(--gold-400); /* 9.2:1 on --surface-inverse */
+
+  --border: var(--neutral-200);
+  --border-strong: var(--neutral-300);
+  --border-inverse: oklch(1 0 0 / 15%);
+  --border-accent: var(--gold-500);
+
+  /* A visible focus ring is not optional and `outline: none` is a rejection
+     (§19.18). Gold at 3.38:1 clears the 3:1 UI floor against white; the offset
+     keeps it legible against a dark surface too. */
+  --focus: var(--gold-500);
+  --focus-offset: 2px;
+  --focus-width: 3px;
+
+  --success: var(--green-600);
+  --success-surface: var(--green-50);
+  --warning: var(--amber-600);
+  --warning-surface: var(--amber-50);
+  --danger: var(--red-600);
+  --danger-surface: var(--red-50);
+
+  /* --- Space -------------------------------------------------------------
+     A 4px rhythm exposed in 8px steps from `3` upward. No off-scale values. */
+  --space-0: 0;
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.5rem; /* 24 */
+  --space-6: 2rem; /* 32 */
+  --space-7: 3rem; /* 48 */
+  --space-8: 4rem; /* 64 */
+  --space-9: 6rem; /* 96 */
+  --space-10: 8rem; /* 128 */
+
+  /* --- Shape ------------------------------------------------------------- */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+
+  /* --- Depth -------------------------------------------------------------
+     Three shadows, each expressing a real elevation. If a shadow does not
+     express elevation, it is deleted rather than softened (§12.3). */
+  --shadow-sm: 0 1px 2px oklch(0.145 0 0 / 6%);
+  --shadow-md: 0 4px 12px oklch(0.145 0 0 / 8%);
+  --shadow-lg: 0 12px 32px oklch(0.145 0 0 / 12%);
+
+  /* --- Motion ------------------------------------------------------------
+     Short and purposeful: one curve for entrances, one for exits (§12.5). */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* --- Layout ------------------------------------------------------------ */
+  --measure: 68ch; /* 65–75 characters, per §12.2 */
+  --page-max: 80rem;
+  --header-height: 4rem;
+
+  /* The smallest touch target the site may ship (§4). Exposed as a token so a
+     control cannot be built smaller by accident. */
+  --tap-target: 2.75rem; /* 44px */
+}
+
+/* ===========================================================================
+   Tailwind v4 theme. Maps the semantic tokens onto utilities, so `bg-surface`,
+   `text-muted`, `border-border` and so on exist and a raw value does not.
+   =========================================================================== */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-surface-accent: var(--surface-accent);
+  --color-surface-accent-subtle: var(--surface-accent-subtle);
+
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-text-on-inverse: var(--text-on-inverse);
+  --color-text-muted-on-inverse: var(--text-muted-on-inverse);
+  --color-text-on-accent: var(--text-on-accent);
+  --color-text-accent: var(--text-accent);
+  --color-text-accent-on-inverse: var(--text-accent-on-inverse);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-inverse: var(--border-inverse);
+  --color-border-accent: var(--border-accent);
+
+  --color-focus: var(--focus);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+
+  /* Type. A fluid scale: every step is readable at 360px and generous at 1280px
+     without a media query. The body floor is 16px on mobile (§12.2) — below it
+     iOS zooms the viewport on focus, which is a horizontal-scroll bug (§4). */
+  --font-display: var(--font-playfair), ui-serif, Georgia, 'Times New Roman', serif;
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-xs: 0.8125rem; /* 13 — small print only */
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem; /* 14 */
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem; /* 16 — the mobile floor */
+  --text-base--line-height: 1.6;
+  --text-lg: clamp(1.0625rem, 0.3vw + 1rem, 1.125rem);
+  --text-lg--line-height: 1.6;
+  --text-xl: clamp(1.25rem, 0.5vw + 1.125rem, 1.375rem);
+  --text-xl--line-height: 1.4;
+  --text-2xl: clamp(1.5rem, 1vw + 1.25rem, 1.875rem);
+  --text-2xl--line-height: 1.25;
+  --text-3xl: clamp(1.875rem, 2vw + 1.375rem, 2.5rem);
+  --text-3xl--line-height: 1.15;
+  --text-4xl: clamp(2.25rem, 3.5vw + 1.375rem, 3.5rem);
+  --text-4xl--line-height: 1.08;
+  --text-5xl: clamp(2.75rem, 5vw + 1.5rem, 4.5rem);
+  --text-5xl--line-height: 1.02;
+
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-7: var(--space-7);
+  --spacing-8: var(--space-8);
+  --spacing-9: var(--space-9);
+  --spacing-10: var(--space-10);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --container-page: var(--page-max);
+}
