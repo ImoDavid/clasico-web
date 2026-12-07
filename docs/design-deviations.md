@@ -607,9 +607,8 @@ will look unfinished while we wait for a camera.
 
 **Draft:** n/a.
 **Shipped:** your own description of the hotel is quoted in full on this page, including
-the line about plans to introduce a swimming pool in the future. Immediately beneath it,
-in a box, the page says in our words that this is a plan rather than a promise and that
-the pool is not here yet.
+the line about plans to introduce a swimming pool in the future. Nothing else on the site
+refers to it.
 
 **Why:** the rule we have worked to all along is that the four unannounced facilities stay
 off the site entirely. The pool is the single exception, and a narrow one: it may appear
@@ -617,25 +616,37 @@ as part of your own statement of where the hotel is going, in a story, and nowhe
 It may not be a facility, a heading, a list, a link or a picture, because any of those
 would read as something a guest can use on arrival.
 
-So the sentence is yours, word for word, in the future tense — and we add the disclaimer
-underneath so nobody books expecting to swim. **The Pool Bar is a separate facility and
-has no exception; it does not appear anywhere.**
+What keeps it on the right side of that line is your own wording. "Plans to introduce a
+swimming pool in the future" is already a plan, already in the future tense, and it is
+printed word for word. **The Pool Bar is a separate facility and has no exception; it does
+not appear anywhere.**
+
+A short note of ours underneath, saying the pool is not here yet, was removed at your
+request. Worth knowing what that leaves: a guest skim-reading the quoted paragraph could
+take the line as a current facility rather than an ambition. If a booking ever arrives
+asking about the pool, that is the sentence to look at again.
 
 This is held by tests rather than by good intentions. The word appears exactly once on the
-page and nowhere else on the site; if a second mention is ever added, the build fails.
+page and nowhere else on the site; if a second mention is ever added, or if the tense of
+that sentence changes, the build fails.
 
 **Reversible:** immediately, in either direction. The day the pool opens it becomes a
 facility like any other; until then this is as far as it goes.
 
-## The hotel says plainly that it is not connected to either club
+## No club badges, and no written disclaimer either
 
 **Draft:** n/a.
-**Shipped:** a short closing section stating that the hotel is not affiliated with Real
-Madrid, Barcelona or any club or competition, and that there are no club badges anywhere.
+**Shipped:** the site uses no club badge, crest, shirt or other mark belonging to Real
+Madrid or Barcelona. A short written notice saying the hotel is not affiliated with either
+club was drafted for this page and then removed at your request.
 
-**Why:** the hotel is named after a fixture and has every right to be, but using the
-clubs' names and crests as if there were a relationship is a licensing problem rather than
-a design one. Saying so plainly costs nothing, protects the hotel, and is the sort of
-detail that makes the rest of the page more believable rather than less.
+**Why:** the practice is the part that matters, and it is unchanged — the hotel has no
+licence for those marks, so none is used, and a test fails the build if an image, filename
+or description on this page ever refers to a crest or badge. The hotel is named after a
+fixture, which it is perfectly entitled to be, in the way a bar may be named after a song.
 
-**Reversible:** yes, though we would advise against removing it.
+The written notice was belt-and-braces on top of that. It is a judgement call whether a
+marketing page is the right place for it; it can be reinstated here, or moved to the
+policies page, whenever you want it.
+
+**Reversible:** yes — it is a paragraph.

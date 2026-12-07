@@ -42,14 +42,15 @@ describe('AboutPage — the swimming pool exception, and its limits', () => {
     expect(text.match(/swimming/g) ?? []).toHaveLength(1);
   });
 
-  it('keeps it in the future tense, and labels it as a plan', () => {
+  it('keeps it in the future tense management wrote it in', () => {
+    // This is what carries the §11.3 permission on its own: a plan, stated as a plan, in
+    // the future tense. There is no disclaimer of ours propping it up, so the wording
+    // itself has to stay intact — a tense change here would turn an ambition into a
+    // feature a guest could arrive expecting.
     const { container } = render(<AboutPage />);
-    const text = container.textContent ?? '';
-
-    expect(text).toContain('plans to introduce a swimming pool in the future');
-    // Ours, immediately after, so the paragraph above cannot be read as a promise.
-    expect(text).toMatch(/plan rather than a promise/i);
-    expect(text).toMatch(/not here yet/i);
+    expect(container.textContent ?? '').toContain(
+      'plans to introduce a swimming pool in the future',
+    );
   });
 
   it('never presents the pool as a facility', () => {
@@ -118,12 +119,18 @@ describe('AboutPage — the story', () => {
     }
   });
 
-  it('disclaims any affiliation with either club, and shows no badge', () => {
+  it('uses no club badge, crest or mark', () => {
+    // The written non-affiliation notice was removed on the owner's instruction. The
+    // practice it described still holds and is what actually matters: the hotel has no
+    // licence for either club's marks, so none appears — in an image, a filename or an
+    // alt attribute.
     const { container } = render(<AboutPage />);
-    const text = container.textContent ?? '';
+    const html = container.innerHTML.toLowerCase();
 
-    expect(text).toMatch(/not affiliated with Real Madrid/i);
-    expect(text).toMatch(/no club badges/i);
+    for (const mark of ['crest', 'badge', 'logo', 'barca', 'madridista']) {
+      expect(html).not.toContain(mark);
+    }
+    expect(container.querySelectorAll('img')).toHaveLength(0);
   });
 
   it('has exactly one h1 and no skipped heading levels', () => {

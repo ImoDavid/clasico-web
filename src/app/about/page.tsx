@@ -20,10 +20,16 @@ import { breadcrumbJsonLd } from '@/lib/seo/structured-data';
  * not need any.
  *
  * The typographic range on display is the whole scale: the display face at `--text-4xl`
- * in the header, a standfirst at `--text-2xl`, management's own statement pulled out at
- * `--text-2xl` in the serif, body copy at `--text-lg` capped to `--measure`, section
- * headings between, and letterspaced labels at `--text-xs`. If the scale does not hold
- * together here it does not hold together anywhere.
+ * in the header, a standfirst at `--text-2xl`, management's opening line at `--text-2xl`
+ * in the serif, body copy at `--text-lg` capped to `--measure`, section headings between,
+ * and letterspaced labels at `--text-xs`. If the scale does not hold together here it
+ * does not hold together anywhere.
+ *
+ * **The page speaks in the first person.** It is the hotel introducing itself, so it says
+ * "we" and "our" rather than narrating itself from outside — no "the hotel keeps", no "in
+ * the hotel's own words", nothing framed as reported speech. Management's description is
+ * printed verbatim as ordinary prose for the same reason: attributing it visually would
+ * turn the hotel's own introduction into somebody's account of it.
  *
  * ## The swimming pool
  *
@@ -33,11 +39,15 @@ import { breadcrumbJsonLd } from '@/lib/seo/structured-data';
  * card, and not a gallery entry."
  *
  * So it appears exactly once, inside management's own vision sentence, rendered verbatim
- * from `HOTEL.narrative`, in their lower-case wording and in the future tense — followed
- * by a line of ours saying plainly that it is not here yet. It is never a heading, never
- * a list item, never linked and never illustrated. The Pool Bar is a *different*
- * unannounced facility and appears nowhere at all. `page.test.tsx` holds every one of
- * those lines.
+ * from `HOTEL.narrative`. The permission rests on their wording doing the work by itself:
+ * "with plans to introduce a swimming pool in the future" is already future tense and
+ * already labelled a plan, which is what keeps it a stated ambition rather than a feature
+ * a guest might arrive expecting.
+ *
+ * It is never a heading, never a list item, never linked and never illustrated, and it is
+ * management's lower-case "swimming pool" rather than the proper-noun "Swimming Pool"
+ * that names the facility in `facilities.ts`. The Pool Bar is a *different* unannounced
+ * facility and appears nowhere at all. `page.test.tsx` holds every one of those lines.
  */
 
 export const metadata: Metadata = {
@@ -66,7 +76,7 @@ export default function AboutPage() {
       <PageHeader
         eyebrow="About"
         title="Named after a football match"
-        description="Most hotels are named after the family that built them, or the street they stand on. This one is named after a fixture."
+        description="Most hotels are named after the family that built them, or the street they stand on. We are named after a fixture."
       />
 
       <div className="mx-auto max-w-(--container-page) px-4 pt-14 pb-16 md:px-6 md:pt-20 md:pb-24">
@@ -74,47 +84,24 @@ export default function AboutPage() {
           <p className="text-2xl text-text md:text-3xl">
             El Clásico is the match between Real Madrid and Barcelona — the fixture people rearrange
             an evening around, argue about for a week afterwards, and remember the scoreline of
-            years later. A hotel in {HOTEL.address.city} took its name from it, and then built
-            itself to match.
+            years later. We took our name from it, and then built the place to match.
           </p>
 
           <p className="mt-8 text-lg text-text-muted">
-            That is not decoration. It decides what is in the building, what hours it keeps and who
-            it is for. The two bars are named after the two stadiums — the Santiago Bernabeau and
-            the Nou Camp — and there is a room between them given over entirely to watching
-            football. Nothing closes. A fixture at an awkward hour is the reason the lights are on
-            rather than a problem to be worked around.
+            That is not decoration. It decides what is in the building, what hours we keep and who
+            we are for. Our two bars are named after the two stadiums — the Santiago Bernabeau and
+            the Nou Camp — and between them is a room given over entirely to watching football.
+            Nothing closes. A fixture at an awkward hour is the reason our lights are on rather than
+            a problem to be worked around.
           </p>
 
-          <section aria-labelledby="about-own-words" className="mt-14">
-            <p className="text-xs font-semibold tracking-[0.2em] text-text-accent uppercase">
-              In the hotel’s own words
-            </p>
-            <h2 id="about-own-words" className="sr-only">
-              The hotel’s own description
-            </h2>
-
-            {/* Management's description, verbatim and set apart as theirs — §3 makes this
-                their copy to approve, so it is quoted rather than rewritten. */}
-            <blockquote className="mt-4 border-l-2 border-border-accent pl-6">
-              <p className="font-display text-2xl text-text md:text-3xl">{origin}</p>
-              <p className="mt-5 text-lg text-text-muted">{ambition}</p>
-              <p className="mt-4 text-lg text-text-muted">{vision}</p>
-            </blockquote>
-          </section>
-
-          <section aria-labelledby="about-pool" className="mt-10">
-            <h2 id="about-pool" className="sr-only">
-              About the plans
-            </h2>
-            {/* The pool is management's stated ambition, not a facility. §11.3 permits it
-                here as a plan and nowhere else — so the plan is immediately labelled as
-                one, in case anyone reads the paragraph above as a promise. */}
-            <p className="rounded-lg border border-border bg-surface-sunken p-5 text-base text-text-muted">
-              That last line is a plan rather than a promise. It is not here yet, and we would
-              rather tell you now than have you arrive expecting one.
-            </p>
-          </section>
+          {/* Management's description, verbatim — §3 makes this their copy to approve, not
+              ours to rewrite. It is set as ordinary prose rather than a pull-quote: a
+              hotel introducing itself should not read as somebody reporting what the
+              hotel said. The third paragraph is the one carrying the pool. */}
+          <p className="mt-10 font-display text-2xl text-text md:text-3xl">{origin}</p>
+          <p className="mt-6 text-lg text-text-muted">{ambition}</p>
+          <p className="mt-4 text-lg text-text-muted">{vision}</p>
 
           <section aria-labelledby="about-practice" className="mt-16">
             <h2 id="about-practice" className="text-2xl text-text md:text-3xl">
@@ -123,29 +110,17 @@ export default function AboutPage() {
 
             <p className="mt-5 text-lg text-text-muted">
               Not every night is a Clásico. Most evenings the viewing lounge is showing whatever is
-              on, the bars are open because they are always open, and somebody is at the snooker
-              board who did not plan to be. The board games management keeps are the ones a Nigerian
-              guest will actually look for — Ludo and Whot alongside the chess and the Scrabble —
-              and they are the sort of thing that starts between strangers and finishes rather later
-              than anyone intended.
+              on, our bars are open because they are always open, and somebody is at the snooker
+              board who did not plan to be. The board games we keep are the ones a Nigerian guest
+              will actually look for — Ludo and Whot alongside the chess and the Scrabble — and they
+              are the sort of thing that starts between strangers and finishes rather later than
+              anyone intended.
             </p>
 
             <p className="mt-5 text-lg text-text-muted">
-              It is a sports hotel without being only a sports hotel. You can come down for a match
-              and spend the night talking about something else entirely, and plenty of people do.
-            </p>
-          </section>
-
-          <section aria-labelledby="about-crests" className="mt-16">
-            <h2 id="about-crests" className="text-2xl text-text md:text-3xl">
-              A note on the two clubs
-            </h2>
-
-            <p className="mt-5 text-lg text-text-muted">
-              El Clasico Hotel and Suites is not affiliated with Real Madrid, with Barcelona, or
-              with any football club or competition. The hotel is named after the fixture in the way
-              a bar might be named after a song — out of affection for it, and with no claim on it.
-              You will find no club badges here, and that is on purpose.
+              We are a sports hotel without being only a sports hotel. You can come down for a match
+              and spend the night talking about something else entirely, and plenty of our guests
+              do.
             </p>
           </section>
         </article>
