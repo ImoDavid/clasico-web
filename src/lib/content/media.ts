@@ -86,6 +86,17 @@ export const MEDIA = {
     note: 'The single most important photograph on the site. Needs a wide, low-light-tolerant shot of the property — the frontage after dark, or the main bar in use. Text sits over its lower half, so it wants quiet space there. Must not show the pool.',
   },
 
+  facilitiesHeader: {
+    id: 'facilities-header',
+    src: '/placeholder/header-facilities.svg',
+    alt: '',
+    width: 2400,
+    height: 1000,
+    isPlaceholder: true,
+    usedOn: 'Background of the page header on /facilities',
+    note: 'Needs a wide photograph that reads as "there is a lot going on here" — the main bar busy, or the viewing lounge mid-match. Should not be the same shot as the home page hero. Must not show the pool.',
+  },
+
   homeStory: {
     id: 'home-story',
     src: '/placeholder/story.svg',

@@ -40,6 +40,10 @@ const ALLOWED = new Map<string, string>([
     'Builds a fixture category with a kobo basePrice and asserts CardRate formats it to ₦45,000.00. Both the input and the expected output are the test subject, not a rate written into a component.',
   ],
   [
+    'app/facilities/page.test.tsx',
+    'Asserts that /facilities quotes no rate, so it names the currency mark in order to prove its absence from the rendered page.',
+  ],
+  [
     'app/page.test.tsx',
     'Scans the rendered home page for currency marks and money-shaped figures in order to assert their absence, so it necessarily contains the patterns it looks for.',
   ],

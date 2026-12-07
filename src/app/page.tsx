@@ -12,6 +12,7 @@ import { JsonLdScript } from '@/components/ui/json-ld';
 import { MediaImage } from '@/components/ui/media-image';
 import { hotelApi } from '@/lib/api/adapters';
 import { BOARD_GAMES, publicFacilities } from '@/lib/content/facilities';
+import { facilityCopy } from '@/lib/content/facility-copy';
 import { HOTEL } from '@/lib/content/hotel';
 import { MEDIA, facilityMedia } from '@/lib/content/media';
 import { publicEnv } from '@/lib/env';
@@ -231,7 +232,7 @@ export default async function HomePage() {
                   }}
                   reverse={index % 2 === 1}
                 >
-                  <p>{FACILITY_FRAMING[facility.slug]}</p>
+                  <p>{facilityCopy(facility.slug)?.teaser}</p>
                   {/* Management's own description, verbatim. Their copy to approve. */}
                   <p>{facility.description}</p>
                 </ExperienceSection>
@@ -311,27 +312,6 @@ export default async function HomePage() {
     </>
   );
 }
-
-/**
- * One sentence of ours per featured facility, to sit above management's own description.
- *
- * Keyed by slug and deliberately separate from `lib/content/facilities.ts`: that module
- * holds management's approved words, which are not ours to rewrite. This is the editorial
- * framing around them, and it is kept where it can be read and changed as copy rather
- * than buried in the markup.
- *
- * Every claim here is checkable against what management confirmed — the two bars and
- * their themed names, the viewing lounge, and that all facilities run 24 hours. Nothing
- * promises food, a pool, a transfer or a distance.
- */
-const FACILITY_FRAMING: Readonly<Record<string, string>> = {
-  'main-bar':
-    'The main bar, and the loudest room in the building once a game kicks off. It takes its name from the Santiago Bernabeau, and on the right night it earns it.',
-  'indoor-bar':
-    'Indoors, and a few degrees calmer. This is the room for the long post-match argument, or for the evening you would rather watch the highlights quietly with a drink.',
-  'football-viewing-lounge':
-    'The room most people book for. It exists for one purpose — the match, on a big screen, with other people who care how it ends.',
-};
 
 /** "chess, Ludo, Scrabble, Monopoly and Whot" — an Oxford-free list, as the copy reads it. */
 function formatList(items: readonly string[]): string {

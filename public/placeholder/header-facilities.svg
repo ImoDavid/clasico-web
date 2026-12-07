@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1000" width="2400" height="1000" role="img" aria-label="The facilities — photography to follow">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#17161a"/><stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <radialGradient id="b" cx="0.3" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#C9A961" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#C9A961" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2400" height="1000" fill="url(#g)"/>
+  <rect width="2400" height="1000" fill="url(#b)"/>
+  <g stroke="#C9A961" fill="none" opacity="0.2">
+    <path d="M0 340 H2400"/>
+    <rect x="1420" y="170" width="340" height="250"/>
+    <rect x="1820" y="220" width="300" height="200" rx="14"/>
+    <circle cx="1240" cy="260" r="76"/>
+    <path d="M1600 540 H2240"/><path d="M1600 660 H2240"/>
+  </g>
+  <g stroke="#C9A961" opacity="0.6"><path d="M64 904 H200" stroke-width="3"/></g>
+  <g fill="#C9A961" font-family="Georgia, 'Times New Roman', serif" opacity="0.9">
+    <text x="64" y="948" font-size="59" letter-spacing="3">The facilities</text>
+  </g>
+  <g fill="#8a8a8a" font-family="system-ui, sans-serif">
+    <text x="64" y="980" font-size="36" letter-spacing="2">PHOTOGRAPHY TO FOLLOW</text>
+  </g>
+</svg>

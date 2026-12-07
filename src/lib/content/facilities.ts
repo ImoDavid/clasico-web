@@ -151,9 +151,13 @@ export function unannouncedFacilities(): readonly Facility[] {
 }
 
 /**
- * The hotel's recreation, as prose for the About page.
+ * The hotel's recreation, as prose.
  *
  * Management's description names these explicitly, and Ludo and Whot are the ones a
  * Nigerian guest will look for — so they stay exactly as given.
+ *
+ * Used by the home page and `/facilities` beside the snooker and table tennis, which is
+ * where a guest is actually asking "what else is there to do". The About page (1.5) will
+ * carry them again in the narrative; they are management's own words either way.
  */
 export const BOARD_GAMES = ['chess', 'Ludo', 'Scrabble', 'Monopoly', 'Whot'] as const;

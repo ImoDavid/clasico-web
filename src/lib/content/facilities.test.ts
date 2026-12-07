@@ -146,7 +146,16 @@ describe('no unannounced facility reaches public output', () => {
     const files = roots.flatMap(walk);
     expect(files.length).toBeGreaterThan(15);
 
-    const offenders = files.filter((file) => /\bFACILITIES\b/.test(readFileSync(file, 'utf8')));
+    // Comments are stripped first. A docblock cannot import anything, and the pages most
+    // careful about this rule are exactly the ones that explain it by name — /facilities
+    // says in its own header that it never imports `FACILITIES`, which is the right thing
+    // for it to say and precisely what an unstripped scan would flag.
+    const code = (source: string) =>
+      source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+    const offenders = files.filter((file) =>
+      /\bFACILITIES\b/.test(code(readFileSync(file, 'utf8'))),
+    );
 
     expect(
       offenders.map((file) => relative(process.cwd(), file)),

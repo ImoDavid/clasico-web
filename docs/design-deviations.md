@@ -533,3 +533,57 @@ raised to make it pass.
 **Reversible:** the measurement is a correction, not a preference, and should stand. What is
 open is the ceiling itself, which is the owner's to re-set now that it can be measured
 honestly.
+
+# The facilities page
+
+## Every facility gets a section, and the page says the same things differently
+
+**Draft:** n/a — no design was supplied.
+**Shipped:** all six published facilities, each with a photograph, an introduction of ours
+and management's own description printed word for word beneath it. The two bars and the
+viewing lounge get a section each; snooker and table tennis share a pair; the rooms are at
+the foot of the page with a link through to them.
+
+**Why:** the home page picks three facilities and teases them. This page is where somebody
+has gone looking for the full answer, so it gives the full answer — including the rooms,
+which the home page leaves to its own section.
+
+The writing is a **different set of sentences** from the home page's, not the same
+paragraphs repeated. Somebody who read the front page and then clicked through here should
+be told more, not told it again. A test checks that: it fails if the short version and the
+long version of any facility ever appear on the same page.
+
+**Reversible:** yes.
+
+## The page leads with the opening hours, because that is the unusual thing
+
+**Draft:** n/a.
+**Shipped:** the page is titled "Nothing here closes" and opens by saying that every
+facility runs twenty-four hours.
+
+**Why:** it is the only operational fact management has confirmed, and it happens to be the
+most useful thing the hotel can say about itself. Most hotels shut the bar; this one does
+not, and for a guest choosing where to watch a late game that is the deciding detail.
+
+No other time appears anywhere on the page — no opening time, no closing time, no days of
+the week, no capacity and no price, because none of those has been confirmed. A test fails
+the build if a clock time or a day of the week ever appears in this page's text.
+
+**Reversible:** yes, and it will need revisiting if the hours ever change.
+
+## Four facilities are, again, provably absent
+
+**Draft:** n/a.
+**Shipped:** nothing on this page refers to the Swimming Pool, the Pool Bar, the Pent Bar
+or Bukka Clasico.
+
+**Why:** this is the page most likely to leak them, because listing what the hotel has is
+its entire purpose. The filtering happens on the server before anything is drawn, so they
+are not on the page to be hidden.
+
+Checked four separate ways — by name, by web address, by description, and by searching for
+fragments of the words — and separately across **every** page the site produces. That last
+check is one of the conditions the build plan sets for finishing this stage of the work,
+and it now passes for the whole site rather than one page at a time.
+
+**Reversible:** yes, the moment management says a facility may be announced. One flag each.
