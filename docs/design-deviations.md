@@ -587,3 +587,55 @@ check is one of the conditions the build plan sets for finishing this stage of t
 and it now passes for the whole site rather than one page at a time.
 
 **Reversible:** yes, the moment management says a facility may be announced. One flag each.
+
+# The about page
+
+## The one page with no photograph on it
+
+**Draft:** n/a — no design was supplied.
+**Shipped:** `/about` carries no pictures at all, not even behind its title. The heading
+sits on a plain black panel instead.
+
+**Why:** the build plan describes this page as the one that proves the typography works,
+and a page about words should be made of words. It also means this is the one page that
+asks you for no photographs — everything on it can be finished today, and nothing on it
+will look unfinished while we wait for a camera.
+
+**Reversible:** yes, if you would rather it had a picture at the top like the others.
+
+## The swimming pool is mentioned, once, as your plan
+
+**Draft:** n/a.
+**Shipped:** your own description of the hotel is quoted in full on this page, including
+the line about plans to introduce a swimming pool in the future. Immediately beneath it,
+in a box, the page says in our words that this is a plan rather than a promise and that
+the pool is not here yet.
+
+**Why:** the rule we have worked to all along is that the four unannounced facilities stay
+off the site entirely. The pool is the single exception, and a narrow one: it may appear
+as part of your own statement of where the hotel is going, in a story, and nowhere else.
+It may not be a facility, a heading, a list, a link or a picture, because any of those
+would read as something a guest can use on arrival.
+
+So the sentence is yours, word for word, in the future tense — and we add the disclaimer
+underneath so nobody books expecting to swim. **The Pool Bar is a separate facility and
+has no exception; it does not appear anywhere.**
+
+This is held by tests rather than by good intentions. The word appears exactly once on the
+page and nowhere else on the site; if a second mention is ever added, the build fails.
+
+**Reversible:** immediately, in either direction. The day the pool opens it becomes a
+facility like any other; until then this is as far as it goes.
+
+## The hotel says plainly that it is not connected to either club
+
+**Draft:** n/a.
+**Shipped:** a short closing section stating that the hotel is not affiliated with Real
+Madrid, Barcelona or any club or competition, and that there are no club badges anywhere.
+
+**Why:** the hotel is named after a fixture and has every right to be, but using the
+clubs' names and crests as if there were a relationship is a licensing problem rather than
+a design one. Saying so plainly costs nothing, protects the hotel, and is the sort of
+detail that makes the rest of the page more believable rather than less.
+
+**Reversible:** yes, though we would advise against removing it.

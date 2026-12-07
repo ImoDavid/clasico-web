@@ -37,6 +37,30 @@ export const HOTEL = {
   description:
     'El Clasico Hotel and Suites is a sports-themed hospitality establishment inspired by the legendary football rivalry between Real Madrid and Barcelona. The hotel aims to provide a lively and welcoming destination for football lovers and the wider sports-loving community.',
 
+  /**
+   * Management's description of the hotel in full, verbatim, as the three paragraphs they
+   * wrote it in. `description` above is the first part of it, kept short because it is
+   * the page metadata and the structured-data summary.
+   *
+   * **The third paragraph is the only place a swimming pool may be mentioned anywhere on
+   * this site.** §11.3 is explicit: the pool is one of the four facilities management has
+   * not announced, and it "may be mentioned as a future plan in the *About* narrative —
+   * that is the hotel's own description of its vision — but it is not a facility listing,
+   * not a card, and not a gallery entry."
+   *
+   * So it survives here only as management's own sentence, in their words, in the future
+   * tense, and `/about` is the only page that renders this array. It is deliberately
+   * lower-case "swimming pool" as management wrote it, not the proper-noun "Swimming
+   * Pool" that names the facility in `facilities.ts` — and a test holds that line: the
+   * facility name must still appear nowhere on the site, and the Pool Bar, which is a
+   * separate unannounced facility, must not appear at all in any form.
+   */
+  narrative: [
+    'El Clasico Hotel and Suites is a sports-themed hospitality establishment inspired by the legendary football rivalry between Real Madrid and Barcelona.',
+    'The hotel aims to provide a lively and welcoming destination for football lovers and the wider sports-loving community. Beyond accommodation, guests can enjoy various recreational activities, including snooker, table tennis and board games such as chess, Ludo, Scrabble, Monopoly and Whot.',
+    'The vision is to create a vibrant environment where sports enthusiasts can gather, socialise and enjoy quality hospitality, with plans to introduce a swimming pool in the future.',
+  ],
+
   address: {
     street: 'No. 14 Dove School Road',
     area: 'Osongoma Estate',
