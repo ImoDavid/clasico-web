@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Table tennis — photography to follow">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#111417"/><stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <radialGradient id="b" cx="0.72" cy="0.24" r="0.72">
+      <stop offset="0" stop-color="#C9A961" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#C9A961" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <rect width="1200" height="900" fill="url(#b)"/>
+  <g stroke="#C9A961" fill="none" opacity="0.26">
+    <path d="M200 300 L1000 300 L1080 650 L120 650 Z"/>
+    <path d="M600 300 V650"/>
+    <path d="M160 420 H1040" stroke-dasharray="14 10"/>
+  </g>
+  <g fill="#C9A961" opacity="0.28"><circle cx="880" cy="250" r="22"/></g>
+  <g stroke="#C9A961" opacity="0.6"><path d="M64 804 H200" stroke-width="3"/></g>
+  <g fill="#C9A961" font-family="Georgia, 'Times New Roman', serif" opacity="0.9">
+    <text x="64" y="848" font-size="54" letter-spacing="3">Table tennis</text>
+  </g>
+  <g fill="#8a8a8a" font-family="system-ui, sans-serif">
+    <text x="64" y="880" font-size="33" letter-spacing="2">PHOTOGRAPHY TO FOLLOW</text>
+  </g>
+</svg>

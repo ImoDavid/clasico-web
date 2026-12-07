@@ -16,13 +16,25 @@
  * proxies it with Total Blocking Time, and the README says so rather than implying we
  * measure it.
  *
- * The manifest shape below is Next 16 + Turbopack's. It is an internal format, so this
- * fails loudly with the key it expected rather than silently measuring nothing — a budget
- * gate that quietly passes because it found no routes is worse than no gate.
+ * **How it measures, and why it changed.**
+ *
+ * This used to read `pagesChunkGroupBootstrapParams[route].otherChunks` from
+ * `build-manifest.json`. That was wrong, and wrong in the direction that matters: under
+ * Next 16 + Turbopack those entries hold only the *shared* bootstrap, identical for every
+ * route, so a route's own page chunk was never counted. Every route reported the same
+ * total and `+0.0 KB` of application JavaScript — including, when it was added, a route
+ * carrying a 6.6 KB client component. A gate that cannot see the thing it exists to
+ * catch is worse than no gate, which is the same objection this file already made about
+ * a manifest shape that measures nothing.
+ *
+ * So it now measures the **prerendered HTML**, which is the ground truth for "what does a
+ * visitor landing on this route download": every `static/…` script and stylesheet the
+ * document actually references, gzipped, counted once. Routes with no prerendered HTML
+ * are reported as unmeasured rather than silently passed.
  */
 
 import { gzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const NEXT_DIR = '.next';
@@ -55,8 +67,19 @@ type Budget = { label: string; limitKb: number; matches: (route: string) => bool
  * throttled mobile profile, and the pages are server-rendered, so those
  * user-facing metrics are not in the same difficulty as the byte budget.
  * ===========================================================================
+ *
+ * **Re-measured.** The figure here was 130.5 KB, taken with the manifest-based
+ * measurement this script used to use — which, as the header explains, counted only the
+ * shared bootstrap. Measured properly from the prerendered HTML, a route carrying no
+ * application code of its own (`/about`, a stub) is **137.5 KB**. The floor was always
+ * that; the old number simply could not see 7 KB of it.
+ *
+ * The budgets below were approved against the old figure, so they are now tighter in
+ * practice than they looked when they were agreed. `observedFloorKb` is printed on every
+ * run and warns when it drifts from this constant, so a framework upgrade that adds
+ * weight is visible rather than absorbed.
  */
-const FRAMEWORK_FLOOR_KB = 130.5;
+const FRAMEWORK_FLOOR_KB = 137.5;
 
 /**
  * The funnel is allowed more because it will carry a date picker and interactive form
@@ -163,25 +186,63 @@ const sizeOf = (file: string): number => {
   return bytes;
 };
 
-const measured = Object.entries(groups)
-  .map(([key, group]) => {
-    const route = routeNameFor(key);
+/** Chunks the browser is told not to fetch. Excluded, as the note above explains. */
+const polyfills = new Set(asFileList(manifest.polyfillFiles));
 
-    // A Set because a shared chunk appears in both the global list and the route's own.
-    // "First load" is what a visitor landing here downloads — each byte counted once.
-    const files = new Set([...globalFiles, ...asFileList(group.otherChunks)]);
+const APP_DIR = join(NEXT_DIR, 'server', 'app');
+
+/**
+ * The prerendered document for a route, if there is one.
+ *
+ * `/` is written as `index.html`; everything else mirrors its path. A dynamic segment has
+ * no document of its own, so the first prerendered child stands in for it — every page
+ * generated from one template loads the same chunks, which is the thing being measured.
+ */
+function htmlFor(route: string): string | undefined {
+  const direct = route === '/' ? 'index.html' : `${route.slice(1)}.html`;
+  if (existsSync(join(APP_DIR, direct))) return direct;
+
+  if (!route.includes('[')) return undefined;
+
+  const parent = route.slice(1, route.lastIndexOf('/'));
+  const dir = join(APP_DIR, parent);
+  if (!existsSync(dir)) return undefined;
+
+  const sibling = readdirSync(dir).find((entry) => entry.endsWith('.html'));
+  return sibling === undefined ? undefined : `${parent}/${sibling}`;
+}
+
+/** Every built asset the document references. */
+function assetsIn(html: string): readonly string[] {
+  const source = readFileSync(join(APP_DIR, html), 'utf8');
+  const found = source.matchAll(/static\/[A-Za-z0-9_/.-]*\.(?:js|css)/g);
+  return [...new Set([...found].map((match) => match[0]))];
+}
+
+const measured = Object.entries(groups)
+  .map(([key]) => {
+    const route = routeNameFor(key);
+    const html = htmlFor(route);
+
+    // A Set because a shared chunk appears in both the global list and the document's
+    // own references. "First load" is what a visitor landing here downloads — each byte
+    // counted once.
+    const files = new Set([...globalFiles, ...(html === undefined ? [] : assetsIn(html))]);
 
     let jsBytes = 0;
     let cssBytes = 0;
 
     for (const file of files) {
+      if (polyfills.has(file)) continue;
       if (file.endsWith('.js')) jsBytes += sizeOf(file);
       else if (file.endsWith('.css')) cssBytes += sizeOf(file);
     }
 
-    return { route, jsBytes, cssBytes, budget: budgetFor(route) };
+    return { route, jsBytes, cssBytes, measured: html !== undefined, budget: budgetFor(route) };
   })
   .sort((a, b) => b.jsBytes - a.jsBytes);
+
+const unmeasured = measured.filter((entry) => !entry.measured);
 
 const failures = measured.filter((entry) => entry.jsBytes / KB > entry.budget.limitKb);
 
@@ -210,11 +271,50 @@ for (const entry of measured) {
   );
 }
 
+/**
+ * The lightest route we actually wrote.
+ *
+ * Next's own `/_not-found` and `/_global-error` are excluded: they are framework-
+ * generated, they load a different chunk set (no stylesheet, for one), and they would
+ * drag the observed floor below anything a real page could reach.
+ */
+const observedFloorKb =
+  Math.min(
+    ...measured
+      .filter((entry) => entry.measured && !entry.route.startsWith('/_'))
+      .map((entry) => entry.jsBytes),
+  ) / KB;
+
 console.log(
-  `\n  Framework floor: ${FRAMEWORK_FLOOR_KB.toFixed(1)} KB (React + Next App Router runtime).` +
+  `\n  Framework floor: ${FRAMEWORK_FLOOR_KB.toFixed(1)} KB declared, ` +
+    `${observedFloorKb.toFixed(1)} KB observed (lightest route).` +
     '\n  "app" is what this codebase adds on top of it. See the note in this script for' +
     '\n  why the budgets differ from the build prompt’s §13 figures.',
 );
+
+if (Math.abs(observedFloorKb - FRAMEWORK_FLOOR_KB) > 2) {
+  console.warn(
+    [
+      '',
+      `⚠ The observed floor (${observedFloorKb.toFixed(1)} KB) has drifted from the declared`,
+      `  ${FRAMEWORK_FLOOR_KB.toFixed(1)} KB by more than 2 KB. Usually a framework upgrade.`,
+      '  Re-baseline FRAMEWORK_FLOOR_KB deliberately — and check whether the budgets, which',
+      '  were agreed as "the floor plus an allowance", still leave the allowance they meant to.',
+    ].join('\n'),
+  );
+}
+
+if (unmeasured.length > 0) {
+  console.warn(
+    [
+      '',
+      `⚠ ${String(unmeasured.length)} route(s) have no prerendered HTML and were measured`,
+      '  from the shared bootstrap alone, so their own code is not counted:',
+      ...unmeasured.map((entry) => `    - ${entry.route}`),
+      '',
+    ].join('\n'),
+  );
+}
 
 if (failures.length > 0) {
   console.error(

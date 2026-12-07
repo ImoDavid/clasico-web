@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
+import { publicFacilities } from '@/lib/content/facilities';
+
 import { breadcrumbJsonLd, hotelJsonLd, hotelRoomJsonLd, serialiseJsonLd } from './structured-data';
 
 const SITE = 'https://www.elclasicouyo.com';
+
+/** Narrows a parsed JSON-LD value without an assertion. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
 
 const room = {
   name: 'Clasico Suite',
@@ -113,7 +120,7 @@ describe('hotelRoomJsonLd', () => {
 });
 
 describe('hotelJsonLd', () => {
-  const document = hotelJsonLd();
+  const document = hotelJsonLd({ facilities: publicFacilities() }, SITE);
   const serialised = JSON.stringify(document);
 
   it('carries the address and both telephone numbers', () => {
@@ -121,10 +128,75 @@ describe('hotelJsonLd', () => {
     expect(document['telephone']).toEqual(['+2349130125401', '+2347064044703']);
   });
 
+  it('identifies the property and its canonical URL', () => {
+    expect(document['@id']).toBe(`${SITE}/#hotel`);
+    expect(document['url']).toBe(`${SITE}/`);
+  });
+
   it('claims no star rating and pins no map location', () => {
     // There is no verified Maps listing, and a wrong pin is worse than no pin (§14).
     expect(serialised).not.toContain('starRating');
     expect(serialised).not.toContain('geo');
+  });
+
+  it('publishes check-out, and no check-in time in any form', () => {
+    // The single sharpest trap on the site (§11.4, §19.11). A Hotel document carrying
+    // checkoutTime and no checkinTime is valid, and it is the only honest one: management
+    // has established no check-in time, and marking one up would publish it to every
+    // search engine as the hotel's policy.
+    expect(document['checkoutTime']).toBe('12:00');
+    expect(serialised).not.toMatch(/checkin/i);
+    expect(serialised).not.toMatch(/check-in/i);
+  });
+
+  it('marks up no rate, no inventory and no opening hours', () => {
+    for (const forbidden of [
+      'offers',
+      'priceRange',
+      'priceSpecification',
+      'makesOffer',
+      'numberOfRooms',
+      'openingHours',
+      // Both social URLs are unverified, and the only image candidates are placeholders.
+      'sameAs',
+      '"image"',
+    ]) {
+      expect(serialised).not.toContain(forbidden);
+    }
+    expect(serialised).not.toContain('₦');
+  });
+
+  it('lists the six published facilities, and none of the four unannounced ones', () => {
+    const amenity = document['amenityFeature'];
+    if (!Array.isArray(amenity)) throw new Error('amenityFeature should be an array');
+    const names = amenity.map((feature) => (isRecord(feature) ? feature['name'] : undefined));
+
+    expect(names).toHaveLength(6);
+    expect(names).toContain('Main Bar');
+    expect(names).toContain('Football Viewing Lounge');
+
+    for (const hidden of ['Swimming Pool', 'Pool Bar', 'Pent Bar', 'Bukka Clasico']) {
+      expect(serialised).not.toContain(hidden);
+    }
+  });
+
+  it("carries management's themed bar names as an alias, not as the label", () => {
+    // "Santiago Bernabeau" is management's spelling and is published as written — but the
+    // plain name is what a consumer can match on, so the brand name is the alternate.
+    const amenity = document['amenityFeature'];
+    if (!Array.isArray(amenity)) throw new Error('amenityFeature should be an array');
+    const mainBar = amenity.find((feature) => isRecord(feature) && feature['name'] === 'Main Bar');
+
+    expect(isRecord(mainBar) ? mainBar['alternateName'] : undefined).toBe('Santiago Bernabeau Bar');
+  });
+
+  it('emits exactly the facilities it is handed, and filters nothing itself', () => {
+    // The visibility decision lives in the server component, in one place. This asserts
+    // the function does not quietly sanitise — which is why the page-level test that
+    // scans the whole rendered document for the four names has to exist.
+    const leaked = hotelJsonLd({ facilities: [{ name: 'Swimming Pool' }] }, SITE);
+
+    expect(JSON.stringify(leaked)).toContain('Swimming Pool');
   });
 });
 

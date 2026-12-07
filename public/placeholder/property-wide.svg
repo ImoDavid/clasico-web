@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 900" width="2400" height="900" role="img" aria-label="The property — photography to follow">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#14130f"/><stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <radialGradient id="b" cx="0.72" cy="0.24" r="0.72">
+      <stop offset="0" stop-color="#C9A961" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#C9A961" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2400" height="900" fill="url(#g)"/>
+  <rect width="2400" height="900" fill="url(#b)"/>
+  <g stroke="#C9A961" fill="none" opacity="0.2">
+    <path d="M0 620 H2400"/>
+    <rect x="300" y="300" width="420" height="320"/>
+    <rect x="800" y="220" width="520" height="400"/>
+    <rect x="1400" y="330" width="460" height="290"/>
+    <path d="M800 220 L1060 110 L1320 220"/>
+  </g>
+  <g stroke="#C9A961" opacity="0.6"><path d="M64 804 H200" stroke-width="3"/></g>
+  <g fill="#C9A961" font-family="Georgia, 'Times New Roman', serif" opacity="0.9">
+    <text x="64" y="848" font-size="54" letter-spacing="3">The property</text>
+  </g>
+  <g fill="#8a8a8a" font-family="system-ui, sans-serif">
+    <text x="64" y="880" font-size="33" letter-spacing="2">PHOTOGRAPHY TO FOLLOW</text>
+  </g>
+</svg>

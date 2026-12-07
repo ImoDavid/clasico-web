@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500" role="img" aria-label="The hotel, inside — photography to follow">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#1b1813"/><stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <radialGradient id="b" cx="0.72" cy="0.24" r="0.72">
+      <stop offset="0" stop-color="#C9A961" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#C9A961" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#g)"/>
+  <rect width="1200" height="1500" fill="url(#b)"/>
+  <g stroke="#C9A961" fill="none" opacity="0.22">
+    <rect x="150" y="260" width="900" height="640"/>
+    <path d="M150 580 H1050"/><path d="M600 260 V900"/>
+    <circle cx="600" cy="580" r="110"/>
+  </g>
+  <g stroke="#C9A961" opacity="0.6"><path d="M64 1404 H200" stroke-width="3"/></g>
+  <g fill="#C9A961" font-family="Georgia, 'Times New Roman', serif" opacity="0.9">
+    <text x="64" y="1448" font-size="82" letter-spacing="3">The hotel, inside</text>
+  </g>
+  <g fill="#8a8a8a" font-family="system-ui, sans-serif">
+    <text x="64" y="1480" font-size="49" letter-spacing="2">PHOTOGRAPHY TO FOLLOW</text>
+  </g>
+</svg>

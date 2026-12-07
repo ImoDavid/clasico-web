@@ -5,14 +5,15 @@ import { PageStub } from '@/components/ui/page-stub';
 /** Built in sub-phase 1.5 (§18). Phase 0 ships the shell; this is the deliberate stub. */
 export const metadata: Metadata = {
   title: 'About',
-  description: 'The El Clasico story, the sports theme, and what there is to do between matches.',
+  description:
+    'How a hotel in Uyo came to be named after a football match, and what that means for a night spent in it.',
 };
 
 export default function Page() {
   return (
     <PageStub
-      title="About"
-      description="The El Clasico story, the sports theme, and what there is to do between matches."
+      title="About the hotel"
+      description="How a hotel in Uyo came to be named after a football match, and what that means for a night spent in it."
     />
   );
 }

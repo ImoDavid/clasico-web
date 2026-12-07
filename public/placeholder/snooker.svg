@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Snooker — photography to follow">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#121511"/><stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <radialGradient id="b" cx="0.72" cy="0.24" r="0.72">
+      <stop offset="0" stop-color="#C9A961" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#C9A961" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <rect width="1200" height="900" fill="url(#b)"/>
+  <g stroke="#C9A961" fill="none" opacity="0.26">
+    <rect x="160" y="250" width="880" height="420" rx="18"/>
+    <path d="M380 250 V670"/>
+  </g>
+  <g fill="#C9A961" opacity="0.3">
+    <circle cx="180" cy="270" r="20"/><circle cx="1020" cy="270" r="20"/>
+    <circle cx="180" cy="650" r="20"/><circle cx="1020" cy="650" r="20"/>
+    <circle cx="600" cy="262" r="16"/><circle cx="600" cy="658" r="16"/>
+  </g>
+  <g stroke="#C9A961" opacity="0.6"><path d="M64 804 H200" stroke-width="3"/></g>
+  <g fill="#C9A961" font-family="Georgia, 'Times New Roman', serif" opacity="0.9">
+    <text x="64" y="848" font-size="54" letter-spacing="3">Snooker</text>
+  </g>
+  <g fill="#8a8a8a" font-family="system-ui, sans-serif">
+    <text x="64" y="880" font-size="33" letter-spacing="2">PHOTOGRAPHY TO FOLLOW</text>
+  </g>
+</svg>

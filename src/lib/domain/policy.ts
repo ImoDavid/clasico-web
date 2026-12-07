@@ -52,6 +52,21 @@ export const CHECK_OUT: PolicyStatement = {
   confirmed: true,
 };
 
+/**
+ * Check-out as a machine-readable time, for structured data.
+ *
+ * The same confirmed fact as `CHECK_OUT.body`, in the only other form anything needs it.
+ * It lives here rather than in `lib/seo/` so that a time of day is never typed into a
+ * component or a document builder.
+ *
+ * **There is deliberately no `CHECK_IN_TIME` twin, and there must never be one.** The
+ * asymmetry is the point: the backend's `HOTEL_CHECK_IN_TIME = '12:00'` is not this
+ * site's to publish, management has established no check-in time, and a `Hotel` document
+ * carrying `checkoutTime` and no `checkinTime` is both valid and honest. Anyone reading
+ * this file to "complete the pair" should stop here.
+ */
+export const CHECK_OUT_TIME = '12:00';
+
 export const PAYMENT: PolicyStatement = {
   id: 'payment',
   title: 'Payment',
