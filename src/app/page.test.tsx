@@ -168,17 +168,12 @@ describe('HomePage — the state that ships (unpriced)', () => {
     expect(text).not.toMatch(/\d[\d,]*\.\d{2}/);
   });
 
-  it('says once that rates are pending, and offers both numbers', async () => {
+  it('says once that rates are pending, and routes to a person', async () => {
     const { container } = await renderHome();
 
     expect(visibleText(container)).toMatch(/rates are being confirmed with the hotel/i);
-
-    const telHrefs = [...container.querySelectorAll('a[href^="tel:"]')].map((link) =>
-      link.getAttribute('href'),
-    );
-    for (const phone of HOTEL.phones) {
-      expect(telHrefs).toContain(`tel:${phone.tel}`);
-    }
+    // The numbers themselves now live on /contact and in the footer only.
+    expect(container.querySelector('a[href="/contact"]')).not.toBeNull();
   });
 
   it('publishes no check-in time and no star rating', async () => {
@@ -253,6 +248,14 @@ describe('HomePage — the state that ships (unpriced)', () => {
     expect(container.querySelector('section[aria-labelledby="home-policies"]')).toBeNull();
   });
 
+  it('prints no telephone number — those live on /contact and in the footer', async () => {
+    const { container } = await renderHome();
+    expect(container.querySelectorAll('a[href^="tel:"]')).toHaveLength(0);
+    for (const phone of HOTEL.phones) {
+      expect(container.textContent ?? '').not.toContain(phone.display);
+    }
+  });
+
   it('introduces no entrance animation', async () => {
     // The owner asked for interactivity without animation. Transitions on hover and focus
     // are fine; anything that plays on load is not.
@@ -289,17 +292,11 @@ describe('HomePage — priced catalogue (default)', () => {
     expect(visibleText(container)).not.toMatch(/rates are being confirmed/i);
   });
 
-  it('still reaches both telephone numbers without the pending notice', async () => {
-    // The notice carries the numbers in the unpriced state. When it goes, the closing
-    // band has to be the one keeping them on the page.
+  it('still routes to a person without the pending notice', async () => {
+    // The notice carries the route in the unpriced state. When it goes, the closing band
+    // has to be the one keeping a way through on the page.
     const { container } = await renderHome();
-    const telHrefs = [...container.querySelectorAll('a[href^="tel:"]')].map((link) =>
-      link.getAttribute('href'),
-    );
-
-    for (const phone of HOTEL.phones) {
-      expect(telHrefs).toContain(`tel:${phone.tel}`);
-    }
+    expect(container.querySelector('a[href="/contact"]')).not.toBeNull();
   });
 
   it('still names none of the unannounced facilities', async () => {
@@ -325,7 +322,7 @@ describe('HomePage — nothing in the catalogue (empty)', () => {
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(container.querySelector('form')).toHaveAttribute('action', '/book');
-    expect(container.querySelectorAll('a[href^="tel:"]').length).toBeGreaterThan(0);
+    expect(container.querySelector('a[href="/contact"]')).not.toBeNull();
     // The facilities still carry the page on their own.
     expect(screen.getByRole('heading', { name: 'Santiago Bernabeau Bar' })).toBeInTheDocument();
   });

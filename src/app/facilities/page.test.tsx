@@ -162,17 +162,16 @@ describe('FacilitiesPage — content', () => {
     expect(container.querySelector('form')).toBeNull();
   });
 
-  it('offers the booking route and both telephone numbers', () => {
+  it('offers the booking route, and routes to a person without printing a number', () => {
     const { container } = render(<FacilitiesPage />);
 
     expect(screen.getByRole('link', { name: /book now/i })).toHaveAttribute('href', '/book');
     expect(screen.getByRole('link', { name: /see every room/i })).toHaveAttribute('href', '/rooms');
+    expect(screen.getByRole('link', { name: /talk to us/i })).toHaveAttribute('href', '/contact');
 
-    const telHrefs = [...container.querySelectorAll('a[href^="tel:"]')].map((link) =>
-      link.getAttribute('href'),
-    );
+    expect(container.querySelectorAll('a[href^="tel:"]')).toHaveLength(0);
     for (const phone of HOTEL.phones) {
-      expect(telHrefs).toContain(`tel:${phone.tel}`);
+      expect(container.textContent ?? '').not.toContain(phone.display);
     }
   });
 

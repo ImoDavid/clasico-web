@@ -92,14 +92,14 @@ describe('RateBlock — unpriced, which is what ships today', () => {
     expect(screen.getByText(/confirmed directly with the hotel/i)).toBeInTheDocument();
   });
 
-  it('offers both phone numbers as tappable links', () => {
-    // The route that does work. On a phone, a number that cannot be tapped is a dead end.
+  it('routes to a person rather than printing a number', () => {
+    // The numbers appear openly only on /contact and in the site footer, on the owner's
+    // instruction. The unpriced state still has to get a guest to somebody who can quote
+    // a rate — it just does it in one more tap.
     const { container } = render(<RateBlock currency="NGN" />);
-    const tel = [...container.querySelectorAll('a[href^="tel:"]')].map((a) =>
-      a.getAttribute('href'),
-    );
 
-    expect(tel).toEqual(['tel:+2349130125401', 'tel:+2347064044703']);
+    expect(container.querySelector('a[href="/contact"]')).not.toBeNull();
+    expect(container.querySelectorAll('a[href^="tel:"]')).toHaveLength(0);
   });
 
   it('does not render a dash where a price would be', () => {
@@ -230,10 +230,5 @@ describe('BookingCta', () => {
   it('says Book Now once there is a rate to book against', () => {
     render(<BookingCta params={{ category: 'x' }} hasRate />);
     expect(screen.getByRole('link', { name: /book now/i })).toBeInTheDocument();
-  });
-
-  it('promises no payment before a total is shown', () => {
-    render(<BookingCta params={{ category: 'x' }} hasRate />);
-    expect(screen.getByText(/no payment is taken until/i)).toBeInTheDocument();
   });
 });

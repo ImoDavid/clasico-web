@@ -59,9 +59,6 @@ export function BookingCta({ params, hasRate }: { params: StayParams; hasRate: b
         {hasRate ? 'Book Now' : 'Check these dates'}
         <ArrowRightIcon />
       </Link>
-      <p className="mt-2 text-center text-xs text-text-muted md:text-left">
-        No payment is taken until you have seen the total for your stay.
-      </p>
     </div>
   );
 }

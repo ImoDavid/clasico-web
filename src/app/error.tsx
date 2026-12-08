@@ -1,6 +1,6 @@
 'use client';
 
-import { HOTEL } from '@/lib/content/hotel';
+import Link from 'next/link';
 
 /**
  * The error boundary.
@@ -42,18 +42,18 @@ export default function Error({
           >
             Try again
           </button>
-          <a
-            href={`tel:${HOTEL.phones[0].tel}`}
+          <Link
+            href="/contact"
             className="tap-target inline-flex items-center justify-center rounded-md border border-border-strong px-6 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken"
           >
-            Call {HOTEL.phones[0].display}
-          </a>
+            Talk to us
+          </Link>
         </div>
 
         {error.digest !== undefined && (
           <p className="mt-8 text-xs text-text-muted">
-            If you call us about this, quoting <code className="font-mono">{error.digest}</code>{' '}
-            will help us find it.
+            If you get in touch about this, quoting{' '}
+            <code className="font-mono">{error.digest}</code> will help us find it.
           </p>
         )}
       </div>

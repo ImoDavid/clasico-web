@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { PageHeader } from '@/components/marketing/page-header';
 import { RatesPendingNotice } from '@/components/rooms/rates-pending-notice';
 import { RoomCard } from '@/components/rooms/room-card';
 import { PhoneIcon } from '@/components/ui/icons';
 import { hotelApi } from '@/lib/api/adapters';
-import { HOTEL } from '@/lib/content/hotel';
 import { MEDIA } from '@/lib/content/media';
 
 /**
@@ -99,23 +99,19 @@ export default async function RoomsPage() {
             Bringing a group down?
           </h2>
           <p className="mt-2 max-w-(--measure) text-base text-text-muted">
-            Teams, families and anyone taking several rooms at once — call us rather than booking
-            them one at a time. It is faster on the phone, and we can keep your party together
-            rather than scattered across whatever happened to be free.
+            Teams, families and anyone taking several rooms at once — talk to us rather than booking
+            them one at a time. It is faster, and we can keep your party together rather than
+            scattered across whatever happened to be free.
           </p>
-          <ul className="mt-4 flex flex-wrap gap-3">
-            {HOTEL.phones.map((phone) => (
-              <li key={phone.tel}>
-                <a
-                  href={`tel:${phone.tel}`}
-                  className="tap-target inline-flex items-center gap-2 rounded-md border border-border-strong px-5 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken"
-                >
-                  <PhoneIcon />
-                  {phone.display}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-4">
+            <Link
+              href="/contact"
+              className="tap-target inline-flex items-center gap-2 rounded-md border border-border-strong px-5 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken"
+            >
+              <PhoneIcon />
+              Talk to us
+            </Link>
+          </p>
         </section>
       </div>
     </>
@@ -135,22 +131,18 @@ function EmptyCatalogue() {
       <h3 className="text-xl text-text">Our rooms are not listed here yet</h3>
       <p className="mx-auto mt-3 max-w-(--measure) text-base text-text-muted">
         We are still writing up the room details properly rather than putting something vague
-        online. In the meantime the phone works: tell us your dates and we will tell you exactly
-        what is free and what it costs.
+        online. In the meantime, tell us your dates and we will tell you exactly what is free and
+        what it costs.
       </p>
-      <ul className="mt-5 flex flex-wrap justify-center gap-3">
-        {HOTEL.phones.map((phone) => (
-          <li key={phone.tel}>
-            <a
-              href={`tel:${phone.tel}`}
-              className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-5 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-            >
-              <PhoneIcon />
-              {phone.display}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <p className="mt-5">
+        <Link
+          href="/contact"
+          className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-5 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
+        >
+          <PhoneIcon />
+          Talk to us
+        </Link>
+      </p>
     </div>
   );
 }
