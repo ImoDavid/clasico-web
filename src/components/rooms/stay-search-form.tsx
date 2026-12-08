@@ -1,10 +1,5 @@
 import { ArrowRightIcon } from '@/components/ui/icons';
-import {
-  MAX_NIGHTS,
-  MAX_ROOMS_PER_BOOKING,
-  addDaysToDay,
-  hotelToday,
-} from '@/lib/domain/stay-dates';
+import { MAX_ROOMS_PER_BOOKING, addDaysToDay, hotelToday } from '@/lib/domain/stay-dates';
 
 /**
  * The funnel's entry point.
@@ -109,7 +104,7 @@ export function StaySearchForm({ tone = 'inverse' }: { tone?: 'inverse' | 'light
           />
         </Field>
 
-        <Field label="Children per room" htmlFor="children" hint="Free, but counted" light={light}>
+        <Field label="Children per room" htmlFor="children" light={light}>
           <input
             type="number"
             id="children"
@@ -118,16 +113,12 @@ export function StaySearchForm({ tone = 'inverse' }: { tone?: 'inverse' | 'light
             min={0}
             max={40}
             inputMode="numeric"
-            aria-describedby="children-hint"
             className="tap-target w-full rounded-md border border-border bg-surface-raised px-3 text-base text-text"
           />
         </Field>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className={`text-xs ${light ? 'text-text-muted' : 'text-text-muted-on-inverse'}`}>
-          Up to {MAX_NIGHTS} nights. Nothing is charged until you have seen the total.
-        </p>
+      <div className="mt-4 flex justify-end">
         <button
           type="submit"
           className="tap-target inline-flex items-center justify-center gap-2 rounded-md bg-surface-accent px-6 text-base font-semibold text-text-on-accent transition-opacity duration-150 hover:opacity-90"

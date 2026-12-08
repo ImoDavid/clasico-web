@@ -8,7 +8,6 @@ import { JsonLdScript } from '@/components/ui/json-ld';
 import { MediaImage } from '@/components/ui/media-image';
 import { BOARD_GAMES, publicFacilities } from '@/lib/content/facilities';
 import { facilityCopy } from '@/lib/content/facility-copy';
-import { HOTEL } from '@/lib/content/hotel';
 import { MEDIA, facilityMedia } from '@/lib/content/media';
 import { publicEnv } from '@/lib/env';
 import { breadcrumbJsonLd } from '@/lib/seo/structured-data';
@@ -195,8 +194,8 @@ export default function FacilitiesPage() {
             All of this is better with a room of your own
           </h2>
           <p className="mt-4 max-w-(--measure) text-lg text-text-muted-on-inverse">
-            Check your dates on the home page, or call and we will arrange it on the phone — quicker
-            if you are booking several rooms, or if you want a price before you commit.
+            Check your dates on the home page, or talk to us directly — quicker if you are booking
+            several rooms, or if you want a price before you commit.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -208,16 +207,13 @@ export default function FacilitiesPage() {
               <ArrowRightIcon />
             </Link>
 
-            {HOTEL.phones.map((phone) => (
-              <a
-                key={phone.tel}
-                href={`tel:${phone.tel}`}
-                className="tap-target inline-flex items-center justify-center gap-2 rounded-md border border-border-inverse px-6 text-base font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-              >
-                <PhoneIcon />
-                {phone.display}
-              </a>
-            ))}
+            <Link
+              href="/contact"
+              className="tap-target inline-flex items-center justify-center gap-2 rounded-md border border-border-inverse px-6 text-base font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
+            >
+              <PhoneIcon />
+              Talk to us
+            </Link>
           </div>
         </section>
       </div>

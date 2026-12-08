@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import { PhoneIcon } from '@/components/ui/icons';
-import { HOTEL } from '@/lib/content/hotel';
 
 export default function NotFound() {
   return (
@@ -23,13 +22,13 @@ export default function NotFound() {
           >
             Back to the home page
           </Link>
-          <a
-            href={`tel:${HOTEL.phones[0].tel}`}
+          <Link
+            href="/contact"
             className="tap-target inline-flex items-center justify-center gap-2 rounded-md border border-border-strong px-6 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken"
           >
             <PhoneIcon />
-            {HOTEL.phones[0].display}
-          </a>
+            Talk to us
+          </Link>
         </div>
       </div>
     </div>

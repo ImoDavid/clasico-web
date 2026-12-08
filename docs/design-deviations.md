@@ -650,3 +650,76 @@ marketing page is the right place for it; it can be reinstated here, or moved to
 policies page, whenever you want it.
 
 **Reversible:** yes — it is a paragraph.
+
+# Contact, and where the phone numbers live
+
+## The numbers now appear in two places, not on every page
+
+**Draft:** n/a.
+**Shipped:** both telephone numbers are displayed openly on the contact page and in the
+footer of every page. Everywhere else that used to print them — the "rates are being
+confirmed" notice, the empty room list, the group-booking panel, the room page's
+no-rate state, and the error pages — now says "Talk to us" and links to the contact page.
+
+**Why:** your instruction, ahead of the floating WhatsApp button that will become the
+quick route from any page.
+
+Worth knowing what it costs: reaching a person is now two taps from most pages rather
+than one, and on a phone that matters more than it sounds. The footer still carries both
+numbers on every page, so nobody is more than a scroll away, and the moment the WhatsApp
+button exists the quick route is back.
+
+**The WhatsApp button is not built.** It needs the number that will send and receive on
+WhatsApp, and management has not confirmed which one that is. Guessing would put the
+wrong number on every page of the site.
+
+**Reversible:** yes, per page, one line each.
+
+## The contact form sends through your own email app
+
+**Draft:** n/a.
+**Shipped:** a form asking for a name, an optional phone number, what the message is
+about, and the message. Pressing the button opens the guest's email app with everything
+filled in and addressed to the hotel; they press send there.
+
+**Why:** there is nowhere on the hotel's system for a message to be delivered to yet. The
+alternatives were to send guests' details to a third-party form company's database, or to
+collect them on a page that has no privacy notice and no consent mechanism — and Nigeria's
+data protection law makes the second of those a real exposure rather than a technicality.
+This way **nothing is stored and nothing reaches this website's server at all.**
+
+It is a stopgap and it should be replaced. It costs the guest a step, and it does not work
+for somebody whose phone has no email app set up — which is why both numbers, the email
+address and the address itself sit above the form in plain view, and why a visitor without
+JavaScript is told so directly.
+
+The request for a proper enquiry destination is written up for the backend team.
+
+**Reversible:** yes — when there is somewhere to send to, the fields stay exactly as they
+are and only the button changes.
+
+## The map slot is built and left empty
+
+**Draft:** n/a.
+**Shipped:** a reserved panel under "Finding us" saying a map will sit there once the
+listing is confirmed, with the exact address immediately above it.
+
+**Why:** we do not have your Google listing, and dropping a pin at roughly the right place
+is worse than no pin — a guest who follows it to the wrong street blames the hotel, not
+the map. Leaving the space reserved and labelled means the gap is visible to whoever can
+close it, and the page will not need redesigning when it does.
+
+**Reversible:** n/a — it fills itself in the day the listing arrives.
+
+## Two lines removed from the date search
+
+**Draft:** n/a.
+**Shipped:** "Up to 30 nights. Nothing is charged until you have seen the total." and
+"Free, but counted" under the children field are both gone, along with the equivalent
+line on the room pages.
+
+**Why:** your instruction. Both were promises about payment and charging that are better
+made once, in the booking flow, where they can be stated precisely — rather than on a
+search box that does not take money.
+
+**Reversible:** yes.

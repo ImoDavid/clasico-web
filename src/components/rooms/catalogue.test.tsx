@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { PublicRoomCategory } from '@/lib/api/contracts';
@@ -161,14 +161,6 @@ describe('StaySearchForm', () => {
     }
   });
 
-  it('announces the children hint as part of the field', () => {
-    const { container } = render(<StaySearchForm />);
-    const input = container.querySelector('#children');
-    const describedBy = input?.getAttribute('aria-describedby') ?? '';
-
-    expect(container.querySelector(`#${describedBy}`)?.textContent).toMatch(/counted/i);
-  });
-
   it('summons a numeric keyboard for the counts', () => {
     const { container } = render(<StaySearchForm />);
 
@@ -183,11 +175,6 @@ describe('StaySearchForm', () => {
     expect(container.querySelector('#rooms')).toHaveAttribute('max', '10');
     expect(container.querySelector('#adults')).toHaveAttribute('min', '1');
     expect(container.querySelector('#children')).toHaveAttribute('min', '0');
-  });
-
-  it('promises no charge before a total is shown', () => {
-    const { container } = render(<StaySearchForm />);
-    expect(within(container).getByText(/nothing is charged until/i)).toBeInTheDocument();
   });
 
   it('quotes no rate of its own', () => {

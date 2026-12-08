@@ -35,6 +35,10 @@ const SCANNED = ['app', 'components'];
  */
 const ALLOWED = new Map<string, string>([
   [
+    'app/contact/page.test.tsx',
+    'Asserts that /contact quotes no rate, so it names the currency mark in order to prove its absence from the rendered page.',
+  ],
+  [
     'app/about/page.test.tsx',
     'Asserts that /about quotes no rate, so it names the currency mark in order to prove its absence from the rendered page.',
   ],

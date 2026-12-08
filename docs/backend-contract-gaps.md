@@ -116,7 +116,26 @@ Until this exists, facilities are local content in `src/lib/content/facilities.t
 our own `visibility: 'public' | 'unannounced'`. When the module arrives it needs a
 visibility concept **distinct from `active`/`inactive`**, plus hours and images.
 
-## 7. A signed cache-invalidation webhook
+## 7. Somewhere for a contact enquiry to go
+
+`/contact` now carries an enquiry form. There is **no endpoint to submit it to**, so it
+does not submit: it composes the message and hands it to the guest's own email client,
+addressed and filled in. Nothing is stored, logged or transmitted to this server.
+
+That is a deliberate stopgap, not a design. It costs the hotel a step — the guest has to
+press send in their own mail app — and it loses anyone whose device has no mail client
+configured, which on a phone is more people than you would like.
+
+What would replace it: `POST /public/enquiries` taking `{ name, email, phone?, reason,
+message }` and doing whatever the hotel wants with it (an email to the desk, a WhatsApp
+alert, a row in a table). It needs the same per-IP throttle as the rest of the public
+surface, and it must not accept — or store — anything beyond those five fields.
+
+Until then, note what the form deliberately does **not** collect, because it is the same
+list ADR 11 already forbids: no identity document or number, no date of birth, no postal
+address, no card details.
+
+## 8. A signed cache-invalidation webhook
 
 The backend rate-limits 100 requests per 60 seconds **per client IP**, and because this
 site calls through its own server, every visitor shares the deployment's budget. That

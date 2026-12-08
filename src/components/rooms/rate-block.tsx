@@ -1,5 +1,6 @@
+import Link from 'next/link';
+
 import { PhoneIcon } from '@/components/ui/icons';
-import { HOTEL } from '@/lib/content/hotel';
 import { formatMoney } from '@/lib/domain/money';
 
 /**
@@ -35,19 +36,15 @@ export function RateBlock({
           price for your dates, and hold the room while we talk.
         </p>
 
-        <ul className="mt-4 flex flex-col gap-2">
-          {HOTEL.phones.map((phone) => (
-            <li key={phone.tel}>
-              <a
-                href={`tel:${phone.tel}`}
-                className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-5 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-              >
-                <PhoneIcon />
-                {phone.display}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <p className="mt-4">
+          <Link
+            href="/contact"
+            className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-5 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
+          >
+            <PhoneIcon />
+            Talk to us
+          </Link>
+        </p>
       </div>
     );
   }

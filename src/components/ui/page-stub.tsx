@@ -1,7 +1,5 @@
 import Link from 'next/link';
 
-import { HOTEL } from '@/lib/content/hotel';
-
 import { PhoneIcon } from './icons';
 
 /**
@@ -31,19 +29,15 @@ export function PageStub({ title, description }: { title: string; description: s
           including availability, rates and what time your room will be ready.
         </p>
 
-        <ul className="mt-6 flex flex-col gap-2">
-          {HOTEL.phones.map((phone) => (
-            <li key={phone.tel}>
-              <a
-                href={`tel:${phone.tel}`}
-                className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-4 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-              >
-                <PhoneIcon />
-                {phone.display}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <p className="mt-6">
+          <Link
+            href="/contact"
+            className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-4 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
+          >
+            <PhoneIcon />
+            Talk to us
+          </Link>
+        </p>
 
         <p className="mt-8">
           <Link href="/" className="text-sm font-medium text-text-accent underline">
