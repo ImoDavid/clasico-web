@@ -25,8 +25,19 @@ import { describe, expect, it } from 'vitest';
 const SRC = join(process.cwd(), 'src');
 const SCANNED = ['app', 'components'];
 
-/** Files permitted to contain a money-shaped literal, each for a stated reason. */
+/**
+ * Files permitted to contain a money-shaped literal, each for a stated reason.
+ *
+ * A recurring and expected entry here is a page's own test asserting that the page quotes
+ * no rate: to prove a currency mark is absent, the test has to name it. That is the
+ * guard working, not a loophole — each new page test lands here deliberately, which is
+ * the friction this allowlist exists to create.
+ */
 const ALLOWED = new Map<string, string>([
+  [
+    'app/about/page.test.tsx',
+    'Asserts that /about quotes no rate, so it names the currency mark in order to prove its absence from the rendered page.',
+  ],
   [
     'components/rooms/catalogue.test.tsx',
     'Asserts that RoomCard renders ₦45,000.00 from fixture data. The figure is the expected output of a formatter, not a rate typed into a component.',
@@ -38,6 +49,10 @@ const ALLOWED = new Map<string, string>([
   [
     'components/rooms/home-rooms.test.tsx',
     'Builds a fixture category with a kobo basePrice and asserts CardRate formats it to ₦45,000.00. Both the input and the expected output are the test subject, not a rate written into a component.',
+  ],
+  [
+    'app/facilities/page.test.tsx',
+    'Asserts that /facilities quotes no rate, so it names the currency mark in order to prove its absence from the rendered page.',
   ],
   [
     'app/page.test.tsx',

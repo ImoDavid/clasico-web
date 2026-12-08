@@ -533,3 +533,120 @@ raised to make it pass.
 **Reversible:** the measurement is a correction, not a preference, and should stand. What is
 open is the ceiling itself, which is the owner's to re-set now that it can be measured
 honestly.
+
+# The facilities page
+
+## Every facility gets a section, and the page says the same things differently
+
+**Draft:** n/a — no design was supplied.
+**Shipped:** all six published facilities, each with a photograph, an introduction of ours
+and management's own description printed word for word beneath it. The two bars and the
+viewing lounge get a section each; snooker and table tennis share a pair; the rooms are at
+the foot of the page with a link through to them.
+
+**Why:** the home page picks three facilities and teases them. This page is where somebody
+has gone looking for the full answer, so it gives the full answer — including the rooms,
+which the home page leaves to its own section.
+
+The writing is a **different set of sentences** from the home page's, not the same
+paragraphs repeated. Somebody who read the front page and then clicked through here should
+be told more, not told it again. A test checks that: it fails if the short version and the
+long version of any facility ever appear on the same page.
+
+**Reversible:** yes.
+
+## The page leads with the opening hours, because that is the unusual thing
+
+**Draft:** n/a.
+**Shipped:** the page is titled "Nothing here closes" and opens by saying that every
+facility runs twenty-four hours.
+
+**Why:** it is the only operational fact management has confirmed, and it happens to be the
+most useful thing the hotel can say about itself. Most hotels shut the bar; this one does
+not, and for a guest choosing where to watch a late game that is the deciding detail.
+
+No other time appears anywhere on the page — no opening time, no closing time, no days of
+the week, no capacity and no price, because none of those has been confirmed. A test fails
+the build if a clock time or a day of the week ever appears in this page's text.
+
+**Reversible:** yes, and it will need revisiting if the hours ever change.
+
+## Four facilities are, again, provably absent
+
+**Draft:** n/a.
+**Shipped:** nothing on this page refers to the Swimming Pool, the Pool Bar, the Pent Bar
+or Bukka Clasico.
+
+**Why:** this is the page most likely to leak them, because listing what the hotel has is
+its entire purpose. The filtering happens on the server before anything is drawn, so they
+are not on the page to be hidden.
+
+Checked four separate ways — by name, by web address, by description, and by searching for
+fragments of the words — and separately across **every** page the site produces. That last
+check is one of the conditions the build plan sets for finishing this stage of the work,
+and it now passes for the whole site rather than one page at a time.
+
+**Reversible:** yes, the moment management says a facility may be announced. One flag each.
+
+# The about page
+
+## The one page with no photograph on it
+
+**Draft:** n/a — no design was supplied.
+**Shipped:** `/about` carries no pictures at all, not even behind its title. The heading
+sits on a plain black panel instead.
+
+**Why:** the build plan describes this page as the one that proves the typography works,
+and a page about words should be made of words. It also means this is the one page that
+asks you for no photographs — everything on it can be finished today, and nothing on it
+will look unfinished while we wait for a camera.
+
+**Reversible:** yes, if you would rather it had a picture at the top like the others.
+
+## The swimming pool is mentioned, once, as your plan
+
+**Draft:** n/a.
+**Shipped:** your own description of the hotel is quoted in full on this page, including
+the line about plans to introduce a swimming pool in the future. Nothing else on the site
+refers to it.
+
+**Why:** the rule we have worked to all along is that the four unannounced facilities stay
+off the site entirely. The pool is the single exception, and a narrow one: it may appear
+as part of your own statement of where the hotel is going, in a story, and nowhere else.
+It may not be a facility, a heading, a list, a link or a picture, because any of those
+would read as something a guest can use on arrival.
+
+What keeps it on the right side of that line is your own wording. "Plans to introduce a
+swimming pool in the future" is already a plan, already in the future tense, and it is
+printed word for word. **The Pool Bar is a separate facility and has no exception; it does
+not appear anywhere.**
+
+A short note of ours underneath, saying the pool is not here yet, was removed at your
+request. Worth knowing what that leaves: a guest skim-reading the quoted paragraph could
+take the line as a current facility rather than an ambition. If a booking ever arrives
+asking about the pool, that is the sentence to look at again.
+
+This is held by tests rather than by good intentions. The word appears exactly once on the
+page and nowhere else on the site; if a second mention is ever added, or if the tense of
+that sentence changes, the build fails.
+
+**Reversible:** immediately, in either direction. The day the pool opens it becomes a
+facility like any other; until then this is as far as it goes.
+
+## No club badges, and no written disclaimer either
+
+**Draft:** n/a.
+**Shipped:** the site uses no club badge, crest, shirt or other mark belonging to Real
+Madrid or Barcelona. A short written notice saying the hotel is not affiliated with either
+club was drafted for this page and then removed at your request.
+
+**Why:** the practice is the part that matters, and it is unchanged — the hotel has no
+licence for those marks, so none is used, and a test fails the build if an image, filename
+or description on this page ever refers to a crest or badge. The hotel is named after a
+fixture, which it is perfectly entitled to be, in the way a bar may be named after a song.
+
+The written notice was belt-and-braces on top of that. It is a judgement call whether a
+marketing page is the right place for it; it can be reinstated here, or moved to the
+policies page, whenever you want it.
+
+**Reversible:** yes — it is a paragraph.
