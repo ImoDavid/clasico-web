@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './motion.css';
 
 @layer base {
   /* Mobile-first means the base styles ARE the mobile styles (§4). Nothing in
@@ -122,22 +123,10 @@
     min-width: var(--tap-target);
   }
 
-  /* A single settle on first paint, for a large image arriving behind header
-     text. `both` holds the opening frame so the image cannot flash at full
-     opacity before the animation starts. The global reduced-motion rule above
-     collapses the duration, which is what removes it rather than shortening it. */
-  .media-fade-in {
-    animation: media-fade-in var(--duration-slow) var(--ease-entrance) both;
-  }
-
-  @keyframes media-fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
+  /* `.media-fade-in` lived here, unused, as the remains of a hero fade that had
+     been removed. Its replacement is `.media-settle` in `motion.css` — scale
+     rather than opacity, because fading the hero delays the largest-contentful-
+     paint measurement and scaling it does not. The reasoning is in that file. */
 
   /* Two lines, then an ellipsis. Keeps every card in a grid the same height
      without fixing a pixel height that breaks when the font does. */

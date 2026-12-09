@@ -124,12 +124,27 @@
   --shadow-lg: 0 12px 32px oklch(0.145 0 0 / 12%);
 
   /* --- Motion ------------------------------------------------------------
-     Short and purposeful: one curve for entrances, one for exits (§12.5). */
+     Short and purposeful: one curve for entrances, one for exits (§12.5).
+
+     §7 fixes the vocabulary at 150–250ms, `transform` and `opacity` only. The
+     four values below are the *amounts* that vocabulary is spent in, named here
+     so a component cannot invent its own 18px rise or 1.3× zoom. The patterns
+     that consume them live in `motion.css`.
+
+     `--stagger-step` is a DELAY, not a duration: a four-part hero reads as one
+     ~460ms gesture while no single element is in motion for more than 250ms,
+     which is how a sequence can feel unhurried without breaking §7. */
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-slow: 250ms;
   --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --stagger-step: 70ms; /* one beat between staggered siblings */
+  --rise: 12px; /* how far an entering section travels */
+  --lift: 2px; /* the card hover lift — a transform, never a shadow */
+  --image-zoom: 1.03; /* the hover zoom ceiling. Restrained on purpose */
+  --image-settle: 1.04; /* where a hero image starts before settling to 1 */
 
   /* --- Layout ------------------------------------------------------------ */
   --measure: 68ch; /* 65–75 characters, per §12.2 */
@@ -220,6 +235,15 @@
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
+
+  /* The two brand curves, as utilities: `ease-entrance` and `ease-exit`. Before
+     this, every component wrote `duration-150` with the browser's default ease,
+     which is not the curve the token file specifies — so the easings were
+     documented truth and not shipped truth. The durations need no mapping: the
+     `duration-*` utilities take the millisecond value directly and 150/200/250
+     already name these three tokens exactly. */
+  --ease-entrance: var(--ease-entrance);
+  --ease-exit: var(--ease-exit);
 
   --container-page: var(--page-max);
 }

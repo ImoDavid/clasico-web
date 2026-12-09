@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/marketing/page-header';
 import { RatesPendingNotice } from '@/components/rooms/rates-pending-notice';
 import { RoomCard } from '@/components/rooms/room-card';
+import { outlineLight, primaryDark } from '@/components/ui/button-styles';
 import { PhoneIcon } from '@/components/ui/icons';
 import { hotelApi } from '@/lib/api/adapters';
 import { MEDIA } from '@/lib/content/media';
@@ -79,7 +80,7 @@ export default async function RoomsPage() {
           {rooms.length === 0 ? (
             <EmptyCatalogue />
           ) : (
-            <ul className="mt-8 flex flex-col gap-6">
+            <ul className="reveal-sequence mt-8 flex flex-col gap-6">
               {rooms.map((room, index) => (
                 <li key={room.id}>
                   {/* Alternating rhythm. Parity is decided here rather than by the card,
@@ -93,7 +94,7 @@ export default async function RoomsPage() {
 
         <section
           aria-labelledby="group-booking"
-          className="mt-12 rounded-lg border border-border bg-surface-raised p-6"
+          className="reveal mt-12 rounded-lg border border-border bg-surface-raised p-6"
         >
           <h2 id="group-booking" className="text-xl text-text">
             Bringing a group down?
@@ -104,10 +105,7 @@ export default async function RoomsPage() {
             scattered across whatever happened to be free.
           </p>
           <p className="mt-4">
-            <Link
-              href="/contact"
-              className="tap-target inline-flex items-center gap-2 rounded-md border border-border-strong px-5 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken"
-            >
+            <Link href="/contact" className={`${outlineLight} px-5 text-sm`}>
               <PhoneIcon />
               Talk to us
             </Link>
@@ -135,10 +133,7 @@ function EmptyCatalogue() {
         what it costs.
       </p>
       <p className="mt-5">
-        <Link
-          href="/contact"
-          className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-5 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-        >
+        <Link href="/contact" className={`${primaryDark} px-5 text-sm`}>
           <PhoneIcon />
           Talk to us
         </Link>

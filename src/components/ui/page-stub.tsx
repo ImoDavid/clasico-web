@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { PhoneIcon } from './icons';
+import { primaryDark } from './button-styles';
 
 /**
  * A deliberate stub for a route that exists but has not been built yet.
@@ -30,10 +31,7 @@ export function PageStub({ title, description }: { title: string; description: s
         </p>
 
         <p className="mt-6">
-          <Link
-            href="/contact"
-            className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-4 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-          >
+          <Link href="/contact" className={`${primaryDark} px-4 text-sm`}>
             <PhoneIcon />
             Talk to us
           </Link>

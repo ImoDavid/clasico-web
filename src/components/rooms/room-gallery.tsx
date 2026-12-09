@@ -61,13 +61,14 @@ export function RoomGallery({
           {rest.map((image) => (
             <li
               key={image.url + String(image.order)}
-              className="w-[70%] shrink-0 snap-start sm:w-auto"
+              className="group w-[70%] shrink-0 snap-start sm:w-auto"
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md border border-border bg-surface-sunken">
                 <MediaImage
                   src={image.url}
                   alt={image.altText ?? ''}
                   sizes="(min-width: 640px) 20vw, 70vw"
+                  className="hover-media"
                 />
               </div>
             </li>

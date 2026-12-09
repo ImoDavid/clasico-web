@@ -7,6 +7,7 @@ import { RatesPendingNotice } from '@/components/rooms/rates-pending-notice';
 import { RoomCarousel } from '@/components/rooms/room-carousel';
 import { RoomSlide } from '@/components/rooms/room-slide';
 import { StaySearchForm } from '@/components/rooms/stay-search-form';
+import { outlineInverse, outlineLight, primaryGold } from '@/components/ui/button-styles';
 import { ArrowRightIcon, PhoneIcon } from '@/components/ui/icons';
 import { JsonLdScript } from '@/components/ui/json-ld';
 import { MediaImage } from '@/components/ui/media-image';
@@ -114,12 +115,16 @@ export default async function HomePage() {
           paragraph: the photograph is half the argument, and a portrait image beside the
           text gives the page its first change of rhythm.
         */}
-        <section aria-labelledby="home-story" className="grid gap-8 md:grid-cols-12 md:gap-12">
+        <section
+          aria-labelledby="home-story"
+          className="reveal group grid gap-8 md:grid-cols-12 md:gap-12"
+        >
           <figure className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-surface-sunken md:col-span-5">
             <MediaImage
               src={MEDIA.homeStory.src}
               alt={MEDIA.homeStory.alt}
               sizes="(min-width: 768px) 40vw, 100vw"
+              className="hover-media"
             />
           </figure>
 
@@ -158,14 +163,25 @@ export default async function HomePage() {
       {/*
         A full-bleed breath between the introduction and the rooms. No text over it — it
         is the one image on the page asked to do nothing but set a mood.
+
+        It is also the one image that gets a scroll-linked scale rather than a fade: the
+        photograph eases from 1.04 to 1 as it crosses the viewport, which gives the page a
+        change of pace at the point it is meant to pause. `overflow-hidden` is what keeps
+        that inside the band. This is not parallax — nothing translates against the scroll,
+        so there is no scroll-jacking and no fighting the reader's own momentum.
       */}
-      <div className="relative aspect-[21/9] w-full bg-surface-sunken md:aspect-[12/4]">
-        <MediaImage src={MEDIA.propertyWide.src} alt={MEDIA.propertyWide.alt} sizes="100vw" />
+      <div className="relative aspect-[21/9] w-full overflow-hidden bg-surface-sunken md:aspect-[12/4]">
+        <MediaImage
+          src={MEDIA.propertyWide.src}
+          alt={MEDIA.propertyWide.alt}
+          sizes="100vw"
+          className="media-drift"
+        />
       </div>
 
       <div className="mx-auto max-w-(--container-page) px-4 py-16 md:px-6 md:py-24">
         {rooms.length > 0 && (
-          <section aria-labelledby="home-rooms">
+          <section aria-labelledby="home-rooms" className="reveal">
             <h2 id="home-rooms" className="text-3xl md:text-4xl">
               Somewhere to land
             </h2>
@@ -198,10 +214,7 @@ export default async function HomePage() {
             </div>
 
             <p className="mt-8">
-              <Link
-                href="/rooms"
-                className="tap-target inline-flex items-center gap-2 rounded-md border border-border-strong px-6 text-base font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken"
-              >
+              <Link href="/rooms" className={`${outlineLight} px-6 text-base`}>
                 See every room
                 <ArrowRightIcon />
               </Link>
@@ -211,13 +224,22 @@ export default async function HomePage() {
 
         {featured.length > 0 && (
           <section aria-labelledby="home-experiences" className="mt-20 md:mt-28">
-            <h2 id="home-experiences" className="text-3xl md:text-4xl">
-              Three rooms you will actually use
-            </h2>
-            <p className="mt-4 max-w-(--measure) text-lg text-text-muted">
-              Most of a stay here happens outside the bedroom. These are the rooms it happens in —
-              all three open around the clock.
-            </p>
+            {/*
+              The heading reveals, the section does not. Each `ExperienceSection` below
+              brings its own `reveal`, and a revealing parent wrapping revealing children
+              animates the same pixels twice — the inner fade starts from whatever opacity
+              the outer one had reached, which reads as a stutter. One `reveal` per
+              element, never nested, is the rule the whole system depends on.
+            */}
+            <div className="reveal">
+              <h2 id="home-experiences" className="text-3xl md:text-4xl">
+                Three rooms you will actually use
+              </h2>
+              <p className="mt-4 max-w-(--measure) text-lg text-text-muted">
+                Most of a stay here happens outside the bedroom. These are the rooms it happens in —
+                all three open around the clock.
+              </p>
+            </div>
 
             <div className="mt-12 flex flex-col gap-14 md:gap-20">
               {featured.map((facility, index) => (
@@ -242,7 +264,7 @@ export default async function HomePage() {
         )}
 
         {games.length > 0 && (
-          <section aria-labelledby="home-games" className="mt-20 md:mt-28">
+          <section aria-labelledby="home-games" className="reveal mt-20 md:mt-28">
             <h2 id="home-games" className="text-3xl md:text-4xl">
               For the hours when nothing is on
             </h2>
@@ -253,12 +275,13 @@ export default async function HomePage() {
 
             <ul className="mt-10 grid gap-6 sm:grid-cols-2 md:gap-8">
               {games.map((facility) => (
-                <li key={facility.slug}>
+                <li key={facility.slug} className="group">
                   <figure className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-sunken">
                     <MediaImage
                       src={facilityMedia(facility.slug).src}
                       alt={facilityMedia(facility.slug).alt}
                       sizes="(min-width: 640px) 46vw, 100vw"
+                      className="hover-media"
                     />
                   </figure>
                   <h3 className="mt-4 font-display text-xl text-text">{facility.name}</h3>
@@ -276,7 +299,7 @@ export default async function HomePage() {
         */}
         <section
           aria-labelledby="home-book"
-          className="mt-20 rounded-lg bg-surface-inverse px-6 py-12 md:mt-28 md:px-12 md:py-16"
+          className="reveal mt-20 rounded-lg bg-surface-inverse px-6 py-12 md:mt-28 md:px-12 md:py-16"
         >
           <h2 id="home-book" className="max-w-2xl text-3xl text-text-on-inverse md:text-4xl">
             Come down for a match. Stay for the weekend.
@@ -288,18 +311,12 @@ export default async function HomePage() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link
-              href="/book"
-              className="tap-target inline-flex items-center justify-center gap-2 rounded-md bg-surface-accent px-6 text-base font-semibold text-text-on-accent transition-opacity duration-150 hover:opacity-90"
-            >
+            <Link href="/book" className={`${primaryGold} px-6 text-base`}>
               Book Now
               <ArrowRightIcon />
             </Link>
 
-            <Link
-              href="/contact"
-              className="tap-target inline-flex items-center justify-center gap-2 rounded-md border border-border-inverse px-6 text-base font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-            >
+            <Link href="/contact" className={`${outlineInverse} px-6 text-base`}>
               <PhoneIcon />
               Talk to us
             </Link>

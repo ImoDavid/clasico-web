@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { outlineLight, primaryDark } from '@/components/ui/button-styles';
 import { PhoneIcon } from '@/components/ui/icons';
 
 export default function NotFound() {
@@ -16,16 +17,10 @@ export default function NotFound() {
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link
-            href="/"
-            className="tap-target inline-flex items-center justify-center rounded-md bg-surface-inverse px-6 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-          >
+          <Link href="/" className={`${primaryDark} px-6 text-sm`}>
             Back to the home page
           </Link>
-          <Link
-            href="/contact"
-            className="tap-target inline-flex items-center justify-center gap-2 rounded-md border border-border-strong px-6 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken"
-          >
+          <Link href="/contact" className={`${outlineLight} px-6 text-sm`}>
             <PhoneIcon />
             Talk to us
           </Link>

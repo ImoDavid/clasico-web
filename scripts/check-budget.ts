@@ -94,7 +94,30 @@ const BUDGETS: readonly Budget[] = [
     // which would catch `/booking` only by accident.
     matches: (route) => route === '/book' || route.startsWith('/book/') || route === '/booking',
   },
-  { label: 'marketing', limitKb: 145, matches: () => true },
+  /**
+   * **Re-baselined 145 → 150 KB**, with the owner's approval in session and the
+   * measurements in `docs/design-deviations.md`.
+   *
+   * Why it had to move. The 145 KB figure was agreed when the measurement above was still
+   * under-reporting by ~7 KB; correcting that spent the headroom retroactively rather than
+   * by anyone adding anything. Measured properly, the marketing routes were at 143.0 KB
+   * and `/contact` at **144.5 KB — 0.5 KB under a gate that fails the build**. There was no
+   * room left for a feature of any size.
+   *
+   * What was then added is the mobile navigation's behaviour — Escape, focus management,
+   * `inert`, and closing on navigation and on a breakpoint change. It lives in the root
+   * layout, so unlike the rooms carousel it is charged to *every* route rather than one.
+   *
+   * What was deliberately **not** added, and what keeps this number honest: no animation
+   * library and no dialog primitive. Radix's dialog alone would have been ~15–20 KB
+   * gzipped on every route and would have needed this figure near 165. The scroll
+   * entrances across the whole site cost zero bytes — they are CSS scroll-driven
+   * animations, not an observer — which is why 150 is enough.
+   *
+   * The gate still does its job at 150: it is the measured floor plus ~12 KB, so a
+   * component kit or a motion library still fails the build, which is the point of §13.
+   */
+  { label: 'marketing', limitKb: 150, matches: () => true },
 ];
 
 function budgetFor(route: string): Budget {

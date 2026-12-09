@@ -175,9 +175,14 @@ describe('FacilitiesPage — content', () => {
     }
   });
 
-  it('introduces no entrance animation', () => {
+  it('animates through the motion system', () => {
+    // Replaces an `introduces no entrance animation` test; see `src/styles/motion.test.ts`
+    // for what took over from it and why. Here the point is only that this page shares the
+    // home page's language rather than having grown one of its own.
     const { container } = render(<FacilitiesPage />);
+
+    expect(container.querySelectorAll('.reveal').length).toBeGreaterThan(2);
+    expect(container.querySelector('.media-settle')).not.toBeNull();
     expect(container.innerHTML).not.toContain('media-fade-in');
-    expect(container.innerHTML).not.toContain('animate-');
   });
 });

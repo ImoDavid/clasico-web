@@ -12,8 +12,11 @@ and accessible, and it deploys. `/`, `/rooms` and `/rooms/[slug]` are real pages
 remaining marketing pages and the booking funnel are still deliberate stubs, so the whole
 information architecture can be reviewed by walking the site.
 
-The home page carries the site's only application JavaScript — 6.5 KB for the rooms
-carousel, built so the rail still works without it. Everything else is server-rendered.
+Application JavaScript is two components: the rooms carousel on the home page, and the
+mobile navigation's behaviour in the shell — 1.1 KB, charged to every route because the
+header is in the root layout. Both are enhancements over markup that already works without
+them. Everything else is server-rendered, and the site's motion is CSS: the scroll
+entrances cost no JavaScript at all.
 
 ## Running it
 
@@ -169,9 +172,14 @@ app-attributable JS alongside the total, which is the number this codebase contr
 
 **The measured framework floor is 137.5 KB, not the 130.5 KB first recorded.** The earlier
 figure came from a manifest-based measurement that counted only the shared bootstrap and
-reported every route as identical; it could not see a route's own chunks. The home page is
-therefore at 144 KB against its 145 KB marketing budget — within it, but with roughly 1 KB
-of headroom. The next feature needing JavaScript on `/` is a decision, not a drop-in.
+reported every route as identical; it could not see a route's own chunks.
+
+**The marketing ceiling is 150 KB, re-baselined from 145 KB** with the owner's approval and
+the measurements recorded in [docs/design-deviations.md](docs/design-deviations.md). The
+correction above had already spent the headroom retroactively: `/contact` measured 144.5 KB
+against a 145 KB gate that fails the build, so there was no room for a feature of any size.
+Today the heaviest route is `/contact` at 145.5 KB. The figure stays meaningful because it
+is the floor plus ~12 KB — a component kit or a motion library still fails the build.
 
 **INP is not measured.** It is a field metric and cannot be measured in a lab; Lighthouse
 proxies it with Total Blocking Time, and that is what CI asserts.
@@ -198,9 +206,21 @@ sub-phase 1.1 at the earliest, and using its offline route rather than its reque
 API, which this site's CSP forbids), an animation library, an analytics
 or tag-manager script, and any browser-automation framework.
 
-Radix UI is expected but not yet installed: nothing in phase 0 needs a modal, and the
-mobile navigation is a native `<details>` disclosure that works before JavaScript loads.
-It goes in with the first real dialog or accordion.
+Radix UI is still not installed. The mobile navigation is a full-screen overlay built on a
+native `<details>` disclosure — so it opens and every link works before JavaScript loads —
+with ~1.1 KB of our own code adding Escape, focus management and an `inert` background.
+Radix's dialog would have been ~15–20 KB gzipped on **every** route for behaviour the
+platform now provides; the reasoning is in the deviations log. It goes in with the first
+real dialog or accordion that genuinely needs one.
+
+**Motion is CSS, not a library.** `src/styles/motion.css` holds the whole system — six
+patterns plus the navigation's — and scroll entrances use CSS scroll-driven animations
+(`animation-timeline: view()`) rather than an `IntersectionObserver`, which is why
+`/about`, `/facilities` and `/rooms/[slug]` still ship no application JavaScript. Firefox
+has not shipped scroll timelines, so those sections render plainly there; the hidden start
+state is inside an `@supports` guard precisely so that degrades to static rather than
+blank. `src/styles/motion.test.ts` fails the build if a component animates outside the
+system, or if a pattern is not switched off under `prefers-reduced-motion`.
 
 ## Documents
 

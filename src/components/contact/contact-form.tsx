@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { primaryDark, primaryGold } from '@/components/ui/button-styles';
 import { ArrowRightIcon, MailIcon } from '@/components/ui/icons';
 
 /**
@@ -161,10 +162,7 @@ export function ContactForm({ email, hotelName }: { email: string; hotelName: st
       </div>
 
       <div className="mt-5">
-        <button
-          type="submit"
-          className="tap-target inline-flex items-center justify-center gap-2 rounded-md bg-surface-accent px-6 text-base font-semibold text-text-on-accent transition-opacity duration-150 hover:opacity-90"
-        >
+        <button type="submit" className={`${primaryGold} px-6 text-base`}>
           Prepare my message
           <ArrowRightIcon />
         </button>
@@ -183,10 +181,7 @@ export function ContactForm({ email, hotelName }: { email: string; hotelName: st
               This opens your email app with everything filled in. Press send there and it comes
               straight to us.
             </p>
-            <a
-              href={sendHref}
-              className="tap-target mt-4 inline-flex items-center gap-2 rounded-md bg-surface-inverse px-5 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-            >
+            <a href={sendHref} className={`${primaryDark} mt-4 px-5 text-sm`}>
               <MailIcon />
               Open my email app
             </a>
