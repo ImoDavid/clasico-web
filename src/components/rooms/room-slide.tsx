@@ -45,15 +45,17 @@ export function RoomSlide({ room }: { room: PublicRoomCategory }) {
   const image = primary ?? { url: MEDIA.roomGeneric.src, altText: MEDIA.roomGeneric.alt };
 
   return (
-    <article className="group relative flex h-full flex-col">
+    <article className="group hover-lift relative flex h-full flex-col">
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-surface-sunken">
         <MediaImage
           src={image.url}
           alt={image.altText ?? `The ${room.name}`}
           sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 78vw"
+          className="hover-media"
         />
-        {/* Warms the image very slightly on hover and on keyboard focus. Opacity only —
-            no transform, so nothing reflows and nothing animates on entry. */}
+        {/* Warms the image very slightly on hover and on keyboard focus — the scrim is
+            what carries the *focus* half of the affordance, since a keyboard user gets no
+            hover. The zoom and the 2px lift are hover-only decoration on top of it. */}
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-neutral-950/0 transition-colors duration-150 group-focus-within:bg-neutral-950/15 group-hover:bg-neutral-950/15"
@@ -66,7 +68,7 @@ export function RoomSlide({ room }: { room: PublicRoomCategory }) {
         <h3 className="mt-1.5 font-display text-xl text-text md:text-2xl">
           <Link
             href={`/rooms/${room.slug}`}
-            className="underline-offset-4 group-hover:text-text-accent group-hover:underline after:absolute after:inset-0 after:content-['']"
+            className="underline-offset-4 transition-colors duration-150 ease-entrance group-hover:text-text-accent group-hover:underline after:absolute after:inset-0 after:content-['']"
           >
             {room.name}
           </Link>

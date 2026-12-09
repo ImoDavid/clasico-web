@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { outlineLight, primaryDark } from '@/components/ui/button-styles';
 
 /**
  * The error boundary.
@@ -35,17 +36,10 @@ export default function Error({
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={reset}
-            className="tap-target inline-flex items-center justify-center rounded-md bg-surface-inverse px-6 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-          >
+          <button type="button" onClick={reset} className={`${primaryDark} px-6 text-sm`}>
             Try again
           </button>
-          <Link
-            href="/contact"
-            className="tap-target inline-flex items-center justify-center rounded-md border border-border-strong px-6 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken"
-          >
+          <Link href="/contact" className={`${outlineLight} px-6 text-sm`}>
             Talk to us
           </Link>
         </div>

@@ -1,3 +1,4 @@
+import { primaryGold } from '@/components/ui/button-styles';
 import { ArrowRightIcon } from '@/components/ui/icons';
 import { MAX_ROOMS_PER_BOOKING, addDaysToDay, hotelToday } from '@/lib/domain/stay-dates';
 
@@ -119,10 +120,7 @@ export function StaySearchForm({ tone = 'inverse' }: { tone?: 'inverse' | 'light
       </div>
 
       <div className="mt-4 flex justify-end">
-        <button
-          type="submit"
-          className="tap-target inline-flex items-center justify-center gap-2 rounded-md bg-surface-accent px-6 text-base font-semibold text-text-on-accent transition-opacity duration-150 hover:opacity-90"
-        >
+        <button type="submit" className={`${primaryGold} px-6 text-base`}>
           Check availability
           <ArrowRightIcon />
         </button>

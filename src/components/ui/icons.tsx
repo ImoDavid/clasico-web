@@ -3,8 +3,8 @@ import type { SVGProps } from 'react';
 /**
  * The icons the shell needs, inline.
  *
- * No icon library yet, deliberately (§16.1): the shell uses four glyphs, and a package
- * installed for four glyphs is a dependency added ahead of the code that needs it.
+ * No icon library yet, deliberately (§16.1): the shell uses five glyphs, and a package
+ * installed for five glyphs is a dependency added ahead of the code that needs it.
  *
  * When one is needed it will be **Iconify**, decided by the project owner — the backend's
  * amenity icons are already Iconify names (`"mdi:wifi"`), so that keeps the site on one
@@ -43,6 +43,22 @@ export function MenuIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M3 6h18M3 12h18M3 18h18" />
+    </Icon>
+  );
+}
+
+/**
+ * The cross that closes the navigation.
+ *
+ * Drawn on the same 24×24 grid and with the same stroke weight as `MenuIcon`, and both are
+ * rendered into the same button — the hamburger and the cross are two states of one
+ * control, not two controls — so the two glyphs have to occupy the same optical space or
+ * the button appears to jump as it changes.
+ */
+export function CloseIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 6l12 12M18 6L6 18" />
     </Icon>
   );
 }

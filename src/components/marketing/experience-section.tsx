@@ -17,8 +17,17 @@ import { MediaImage } from '@/components/ui/media-image';
  * stays reusable and the page owns the rhythm — the same arrangement `/rooms` uses for
  * its cards.
  *
- * No entrance animation and no scroll effects. The only motion is a 150ms tonal shift on
- * the image when the section carries a link, which is a hover *and* focus affordance.
+ * ## The motion
+ *
+ * The section arrives as one unit (`reveal`), not as an image and a column of text moving
+ * independently. That is deliberate on two counts: a composition whose halves animate
+ * separately stops reading as one thought, and one animated element per section is what
+ * keeps the compositor working on a handful of layers down a long page instead of dozens.
+ *
+ * The photograph also takes a restrained zoom under the pointer. These sections are not
+ * links today, so that is decoration rather than an affordance — it is wrapped in
+ * `@media (hover: hover)` in `motion.css` so a touch device never inherits a state it
+ * cannot clear, and nothing is disclosed by it (§6 forbids a hover-only affordance).
  */
 export function ExperienceSection({
   eyebrow,
@@ -44,12 +53,17 @@ export function ExperienceSection({
   return (
     <section
       aria-labelledby={titleId}
-      className={`grid items-center gap-6 md:grid-cols-2 md:gap-10 ${
+      className={`reveal group grid items-center gap-6 md:grid-cols-2 md:gap-10 ${
         reverse ? 'md:[&>figure]:order-2' : ''
       }`}
     >
       <figure className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-sunken">
-        <MediaImage src={image.src} alt={image.alt} sizes="(min-width: 768px) 46vw, 100vw" />
+        <MediaImage
+          src={image.src}
+          alt={image.alt}
+          sizes="(min-width: 768px) 46vw, 100vw"
+          className="hover-media"
+        />
       </figure>
 
       <div>

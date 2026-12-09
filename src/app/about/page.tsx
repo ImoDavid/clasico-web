@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { PageHeader } from '@/components/marketing/page-header';
+import { outlineInverse, primaryGold } from '@/components/ui/button-styles';
 import { ArrowRightIcon, PhoneIcon } from '@/components/ui/icons';
 import { JsonLdScript } from '@/components/ui/json-ld';
 import { HOTEL } from '@/lib/content/hotel';
@@ -127,7 +128,7 @@ export default function AboutPage() {
 
         <section
           aria-labelledby="about-visit"
-          className="mt-20 rounded-lg bg-surface-inverse px-6 py-12 md:mt-28 md:px-12 md:py-16"
+          className="reveal mt-20 rounded-lg bg-surface-inverse px-6 py-12 md:mt-28 md:px-12 md:py-16"
         >
           <h2 id="about-visit" className="max-w-2xl text-3xl text-text-on-inverse md:text-4xl">
             Easier to understand from the inside
@@ -138,18 +139,12 @@ export default function AboutPage() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link
-              href="/rooms"
-              className="tap-target inline-flex items-center justify-center gap-2 rounded-md bg-surface-accent px-6 text-base font-semibold text-text-on-accent transition-opacity duration-150 hover:opacity-90"
-            >
+            <Link href="/rooms" className={`${primaryGold} px-6 text-base`}>
               See every room
               <ArrowRightIcon />
             </Link>
 
-            <Link
-              href="/contact"
-              className="tap-target inline-flex items-center justify-center gap-2 rounded-md border border-border-inverse px-6 text-base font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-            >
+            <Link href="/contact" className={`${outlineInverse} px-6 text-base`}>
               <PhoneIcon />
               Talk to us
             </Link>

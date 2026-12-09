@@ -256,12 +256,30 @@ describe('HomePage — the state that ships (unpriced)', () => {
     }
   });
 
-  it('introduces no entrance animation', async () => {
-    // The owner asked for interactivity without animation. Transitions on hover and focus
-    // are fine; anything that plays on load is not.
+  it('animates through the motion system, and animates the hero without fading it', async () => {
+    // This replaces an `introduces no entrance animation` test. The instruction behind
+    // that test — that the site carry no entrance animations — was reversed by the owner,
+    // and `src/styles/motion.test.ts` now holds the line that matters instead: motion is
+    // allowed, but only from a named pattern. What is asserted here is this page's half of
+    // it, because the home page is where the language is set.
     const { container } = await renderHome();
+
+    // The sections arrive on scroll, and the hero's text arrives in sequence on load.
+    expect(container.querySelectorAll('.reveal').length).toBeGreaterThan(2);
+    expect(container.querySelector('.enter-sequence')).not.toBeNull();
+
+    // The hero image settles by scale and is never faded.
+    //
+    // This is the load-bearing assertion in this test. The hero photograph is the
+    // largest-contentful-paint element, Chrome does not count an element at `opacity: 0`
+    // as painted, and CI fails this project above 2000ms LCP on a throttled mobile
+    // profile — so fading it in would charge the site's most-watched metric for a
+    // flourish. `media-settle` animates `transform` only; `media-fade-in` was the old
+    // opacity-based utility and is gone. If it ever comes back on a hero, LCP regresses
+    // for a reason nobody will find by reading the CSS.
+    const hero = container.querySelector('.media-settle');
+    expect(hero).not.toBeNull();
     expect(container.innerHTML).not.toContain('media-fade-in');
-    expect(container.innerHTML).not.toContain('animate-');
   });
 });
 

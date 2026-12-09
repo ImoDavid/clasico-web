@@ -35,33 +35,65 @@ describe('SiteHeader', () => {
     ).toHaveAttribute('href', '/');
   });
 
-  it('keeps Book now outside the collapsible menu', () => {
+  it('keeps a Book now in the header bar, outside the collapsible menu', () => {
     // §4: the only revenue path on the site stays reachable with a thumb without opening
-    // anything. If this ever moves inside the disclosure, that is a conversion
-    // regression, not a layout tweak.
+    // anything. The overlay carries a booking call to action of its own — that is the
+    // decision recorded in the deviations log — but at least one must remain *outside*
+    // the disclosure at every width. Booking moving entirely behind a tap is a conversion
+    // regression, not a layout tweak, so this asserts the header copy specifically rather
+    // than merely counting them.
     const { container } = render(<SiteHeader />);
 
     const disclosure = container.querySelector('details');
     expect(disclosure).not.toBeNull();
 
     const bookNow = screen.getAllByRole('link', { name: /book now/i });
-    expect(bookNow.length).toBeGreaterThan(0);
+    const outside = bookNow.filter((link) => disclosure?.contains(link) === false);
 
-    for (const link of bookNow) {
-      expect(disclosure?.contains(link)).toBe(false);
-    }
+    expect(outside).toHaveLength(1);
+    expect(outside[0]).toHaveAttribute('href', '/book');
+  });
+
+  it('puts a booking call to action inside the overlay too', () => {
+    // The other half of the same decision: a full-screen menu whose most important action
+    // is missing reads as an oversight.
+    const { container } = render(<SiteHeader />);
+
+    const disclosure = container.querySelector('details');
+    const inside = screen
+      .getAllByRole('link', { name: /book now/i })
+      .filter((link) => disclosure?.contains(link) === true);
+
+    expect(inside).toHaveLength(1);
+    expect(inside[0]).toHaveAttribute('href', '/book');
   });
 
   it('offers the mobile menu as a no-JavaScript disclosure', () => {
     // A <details> works while the bundle is still loading on a congested connection,
-    // which is why no Radix dependency is installed for it yet.
+    // which is why no dialog dependency is installed for it even now that the menu is a
+    // full-screen overlay. The behaviour added in `mobile-nav.tsx` — Escape, focus
+    // management, `inert` — is an enhancement on top of an element that already works.
     const { container } = render(<SiteHeader />);
 
     const disclosure = container.querySelector('details');
     const summary = disclosure?.querySelector('summary');
 
     expect(summary).not.toBeNull();
-    expect(summary).toHaveAttribute('aria-label', 'Open navigation');
+    // The accessible name is CSS-toggled text rather than an `aria-label`, so that the
+    // trigger reads as "Close navigation" once open without needing JavaScript to relabel
+    // it. Both strings are in the DOM; `display: none` decides which one is announced.
+    expect(summary?.textContent).toContain('Open navigation');
+    expect(summary?.textContent).toContain('Close navigation');
+  });
+
+  it('gives the overlay its own labelled navigation landmark', () => {
+    const { container } = render(<SiteHeader />);
+
+    const disclosure = container.querySelector('details');
+    const nav = disclosure?.querySelector('nav');
+
+    expect(nav).not.toBeNull();
+    expect(nav).toHaveAttribute('aria-label', 'Main');
   });
 
   it('starts with the menu closed', () => {

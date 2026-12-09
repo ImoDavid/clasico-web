@@ -19,10 +19,24 @@ import { MediaImage } from '@/components/ui/media-image';
  * generic-template look the brief warns against; bottom-left reads editorial and lines the
  * title up with the content beneath it.
  *
- * No parallax, no scroll effects and **no entrance animation**. The image used to fade up
- * on first paint; that was removed on the owner's instruction that the site carry no
- * entrance animations, and it helps the largest-contentful-paint measurement besides —
- * the hero image is the thing that measurement is usually waiting for.
+ * ## The entrance, and the one thing it deliberately does not animate
+ *
+ * This header used to fade up on first paint; that was removed on an instruction that the
+ * site carry no entrance animations, and it has now been reinstated on the owner's
+ * instruction reversing it. Both decisions are in `docs/design-deviations.md`.
+ *
+ * What came back is not what was removed. The **text** rises and fades in sequence
+ * (`enter-sequence`, one beat per element). The **image** only settles from 1.04 to 1 —
+ * `media-settle`, scale with no opacity change at all — and that split is a measurement,
+ * not a preference. The hero image is almost always the largest-contentful-paint element,
+ * Chrome does not count an element at `opacity: 0` as painted, and Lighthouse CI fails
+ * this project above 2000ms LCP on a throttled 4× CPU profile. Fading the photograph in
+ * would therefore charge the site's most-watched metric for a flourish; scaling it reads
+ * as the same reveal and costs the metric nothing.
+ *
+ * Still no parallax and no scroll effects here: this is the top of the page, so there is
+ * nothing to scroll-trigger, and a hero that moves while you read it is the effect the
+ * brief warns against.
  */
 export type PageHeaderProps = {
   /** Becomes the page's single `<h1>`. The page must not render another. */
@@ -59,7 +73,7 @@ export function PageHeader({
   return (
     <section className={`relative isolate w-full overflow-hidden bg-surface-inverse ${height}`}>
       {image !== undefined && (
-        <div className="absolute inset-0 -z-10">
+        <div className="media-settle absolute inset-0 -z-10">
           <MediaImage src={image.src} alt={image.alt} sizes="100vw" priority />
         </div>
       )}
@@ -76,8 +90,14 @@ export function PageHeader({
         className="absolute inset-0 -z-10 bg-gradient-to-t from-neutral-950 via-neutral-950/70 to-neutral-950/25"
       />
 
+      {/*
+        `enter-sequence` staggers its immediate children, so the eyebrow, the title, the
+        description and whatever is in the slot arrive one beat apart in document order —
+        which is why nothing here is wrapped in an extra div. Add a wrapper and the
+        sequence collapses into one step.
+      */}
       <div
-        className={`mx-auto flex h-full max-w-(--container-page) flex-col justify-end px-4 md:px-6 ${
+        className={`enter-sequence mx-auto flex h-full max-w-(--container-page) flex-col justify-end px-4 md:px-6 ${
           size === 'compact' ? 'py-6 md:py-8' : 'py-10 md:py-14'
         } ${height}`}
       >

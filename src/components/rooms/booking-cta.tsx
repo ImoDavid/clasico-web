@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { primaryGold } from '@/components/ui/button-styles';
 import { ArrowRightIcon } from '@/components/ui/icons';
 
 /**
@@ -52,10 +53,7 @@ export function bookingHref(params: StayParams): string {
 export function BookingCta({ params, hasRate }: { params: StayParams; hasRate: boolean }) {
   return (
     <div className="sticky bottom-0 z-40 -mx-4 border-t border-border bg-surface-raised px-4 py-3 md:static md:mx-0 md:border-0 md:px-0 md:py-0">
-      <Link
-        href={bookingHref(params)}
-        className="tap-target flex w-full items-center justify-center gap-2 rounded-md bg-surface-accent px-6 text-base font-semibold text-text-on-accent transition-opacity duration-150 hover:opacity-90"
-      >
+      <Link href={bookingHref(params)} className={`${primaryGold} w-full px-6 text-base`}>
         {hasRate ? 'Book Now' : 'Check these dates'}
         <ArrowRightIcon />
       </Link>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { ContactForm } from '@/components/contact/contact-form';
 import { PageHeader } from '@/components/marketing/page-header';
+import { outlineLight, primaryDark } from '@/components/ui/button-styles';
 import { MailIcon, PhoneIcon } from '@/components/ui/icons';
 import { JsonLdScript } from '@/components/ui/json-ld';
 import { HOTEL } from '@/lib/content/hotel';
@@ -77,10 +78,7 @@ export default function ContactPage() {
             <ul className="mt-3 flex flex-col gap-2">
               {HOTEL.phones.map((phone) => (
                 <li key={phone.tel}>
-                  <a
-                    href={`tel:${phone.tel}`}
-                    className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-5 text-base font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-                  >
+                  <a href={`tel:${phone.tel}`} className={`${primaryDark} px-5 text-base`}>
                     <PhoneIcon />
                     {phone.display}
                   </a>
@@ -94,7 +92,7 @@ export default function ContactPage() {
             <p className="mt-3">
               <a
                 href={`mailto:${HOTEL.email}`}
-                className="tap-target inline-flex items-center gap-2 rounded-md border border-border-strong px-5 text-base font-medium text-text transition-colors duration-150 hover:bg-surface-sunken"
+                className={`${outlineLight} px-5 text-base font-medium`}
               >
                 <MailIcon />
                 {HOTEL.email}
@@ -131,7 +129,7 @@ export default function ContactPage() {
           says why it is empty rather than being hidden, so the gap is visible to whoever
           can close it — and the address above is the thing a guest actually needs.
         */}
-        <section aria-labelledby="contact-map" className="mt-16 md:mt-20">
+        <section aria-labelledby="contact-map" className="reveal mt-16 md:mt-20">
           <h2 id="contact-map" className="text-2xl text-text md:text-3xl">
             Finding us
           </h2>
@@ -146,7 +144,7 @@ export default function ContactPage() {
 
         <section
           aria-labelledby="contact-changes"
-          className="mt-16 rounded-lg border border-border bg-surface-raised p-6 md:mt-20 md:p-8"
+          className="reveal mt-16 rounded-lg border border-border bg-surface-raised p-6 md:mt-20 md:p-8"
         >
           <h2 id="contact-changes" className="text-2xl text-text md:text-3xl">
             {CANCELLATION_ROUTE.title}

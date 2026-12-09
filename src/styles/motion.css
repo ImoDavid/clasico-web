@@ -1,0 +1,373 @@
+/* ===========================================================================
+   The motion system.
+
+   `tokens.css` owns the *amounts* (how far, how long, which curve). This file
+   owns the *patterns*, and there are deliberately only six. A component picks
+   one by name; it does not write keyframes of its own. That is the whole point:
+   an animation nobody can find later is how a site ends up moving
+   inconsistently, and §7 fixes the vocabulary at **150–250ms, `transform` and
+   `opacity` only**.
+
+   ## Why there is almost no JavaScript in here
+
+   Scroll entrances use CSS **scroll-driven animations** (`animation-timeline:
+   view()`), not an `IntersectionObserver`. That is not a stylistic preference —
+   it is what keeps `/about`, `/facilities` and `/rooms/[slug]` shipping **zero
+   application JavaScript**, and it keeps the marketing routes inside a budget
+   that had 0.5 KB of headroom on `/contact` when this work started. No
+   observer, no scroll listener, no client component, no bytes.
+
+   ## The reduced-motion trap, stated once
+
+   `globals.css` already honours `prefers-reduced-motion` globally by collapsing
+   `animation-duration` to `0.01ms`. **That rule does not stop anything in this
+   file's scroll-driven patterns**, because a `view()`-timeline animation is
+   driven by scroll position and ignores its duration entirely. So every
+   scroll-linked pattern here is gated on
+   `@media (prefers-reduced-motion: no-preference)` — it is never applied to
+   someone who asked for less motion, rather than applied and then undone — and
+   a final `reduce` block below removes the rest as a backstop. §7 is explicit
+   that reduced motion *removes* motion rather than shortening it.
+
+   ## The `@supports` guard, and why it wraps the hidden state
+
+   Firefox has no scroll-driven animations yet. If `opacity: 0` were set
+   unconditionally and the animation then failed to apply, the page would be
+   *blank* — the worst possible failure. So the opening state only ever exists
+   inside `@supports (animation-timeline: view())`. A browser without support
+   renders every section plainly and loses nothing but the flourish, which is
+   the same progressive-enhancement posture as the rooms rail.
+   =========================================================================== */
+
+@layer components {
+  /* -------------------------------------------------------------------------
+     1. `.reveal` — a section arriving as you scroll to it.
+
+     The workhorse: one animated element per section rather than one per child,
+     which keeps the compositor working on a handful of layers instead of
+     dozens. `translateY` + `opacity` only, so it cannot shift layout and cannot
+     spend the CLS budget (≤0.05 in CI).
+
+     `animation-range` is the part worth reading. It finishes at `entry 46%` —
+     i.e. well before the element reaches the middle of the viewport — so text
+     is fully opaque by the time anyone could be reading it. A reveal that
+     completes at `cover 50%` is the one that makes a site feel like it is
+     withholding its own content.
+     ------------------------------------------------------------------------- */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: reveal-rise var(--duration-slow) var(--ease-entrance) both;
+        animation-timeline: view();
+        animation-range: entry 8% entry 46%;
+      }
+
+      /* The same gesture, staggered across immediate children. Used sparingly —
+         only where a row of equals genuinely reads better arriving in sequence
+         (the games pair, the catalogue). Four steps maximum, because a long
+         stagger stops being elegant and starts being a queue. */
+      .reveal-sequence > * {
+        animation: reveal-rise var(--duration-slow) var(--ease-entrance) both;
+        animation-timeline: view();
+        animation-range: entry 8% entry 50%;
+      }
+
+      .reveal-sequence > *:nth-child(2) {
+        animation-range: entry 12% entry 54%;
+      }
+
+      .reveal-sequence > *:nth-child(3) {
+        animation-range: entry 16% entry 58%;
+      }
+
+      .reveal-sequence > *:nth-child(n + 4) {
+        animation-range: entry 20% entry 62%;
+      }
+    }
+  }
+
+  @keyframes reveal-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--rise));
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     2. `.enter-sequence` — the one on-load entrance, for a hero.
+
+     Plain keyframes with `nth-child` delays, so it works in every browser
+     rather than only where scroll timelines do. This is the only pattern that
+     plays without being asked, which is why it is confined to the top of a page
+     where nothing has been read yet.
+
+     `both` holds the opening frame, so the text cannot flash at full opacity
+     before the animation starts — and when the global reduced-motion rule
+     collapses the duration, `both` is also what lands it on the visible end
+     state instead of the hidden one.
+     ------------------------------------------------------------------------- */
+  .enter-sequence > * {
+    animation: reveal-rise var(--duration-slow) var(--ease-entrance) both;
+  }
+
+  .enter-sequence > *:nth-child(2) {
+    animation-delay: var(--stagger-step);
+  }
+
+  .enter-sequence > *:nth-child(3) {
+    animation-delay: calc(var(--stagger-step) * 2);
+  }
+
+  .enter-sequence > *:nth-child(n + 4) {
+    animation-delay: calc(var(--stagger-step) * 3);
+  }
+
+  /* -------------------------------------------------------------------------
+     3. `.media-settle` — a large image easing to rest.
+
+     **Scale only. The opacity is deliberately untouched**, and that is a
+     measurement rather than a taste: the hero image is the largest-contentful-
+     paint element, Chrome does not treat an `opacity: 0` element as painted,
+     and CI fails above 2000ms LCP on a throttled 4× CPU profile. Fading a hero
+     in therefore spends the LCP budget on decoration. A transform-only settle
+     reads as the same reveal and costs the measurement nothing.
+
+     Slower than §7's ceiling on purpose, and the one documented exception: a
+     250ms scale on a full-bleed photograph reads as a glitch rather than a
+     settle. It is one property, on one element, composited on the GPU.
+     ------------------------------------------------------------------------- */
+  .media-settle {
+    animation: media-settle 900ms var(--ease-entrance) both;
+  }
+
+  @keyframes media-settle {
+    from {
+      transform: scale(var(--image-settle));
+    }
+
+    to {
+      transform: scale(1);
+    }
+  }
+
+  /* `.media-drift` — the same 1.04 → 1 scale, driven by scroll position instead of by a
+     clock. For a full-bleed band mid-page, where the reveal should track the reader rather
+     than having already finished before they arrived.
+
+     Note what this is *not*: nothing translates against the scroll direction, so there is
+     no parallax, no scroll-jacking, and no fighting the reader's own momentum. The image
+     simply finishes arriving as it crosses the viewport. `linear` because the scroll
+     position is already the reader's own easing — a curve on top of it reads as lag. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .media-drift {
+        animation: media-settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 55%;
+      }
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     4. `.hover-media` — an image warming under the pointer.
+
+     Wrapped in `@media (hover: hover)` so a touch device never inherits a
+     sticky hover state it cannot clear. §6 forbids a hover-only affordance;
+     this is decoration on top of a link that is already fully operable, and the
+     card's own focus-within scrim is the keyboard equivalent.
+
+     The parent needs `overflow-hidden`, which every image frame on this site
+     already has, and the zoom ceiling is a token so no component can decide
+     that 1.3× looks good.
+     ------------------------------------------------------------------------- */
+  @media (hover: hover) {
+    .hover-media {
+      transition: transform var(--duration-slow) var(--ease-entrance);
+    }
+
+    .group:hover .hover-media {
+      transform: scale(var(--image-zoom));
+    }
+
+    /* `.hover-lift` is elevation expressed as a transform. An animated
+       `box-shadow` would be a paint on every frame and would break §7's
+       transform-and-opacity rule; 2px of travel reads as the same lift. */
+    .hover-lift {
+      transition: transform var(--duration-base) var(--ease-entrance);
+    }
+
+    .hover-lift:hover,
+    .group:hover .hover-lift {
+      transform: translateY(calc(-1 * var(--lift)));
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     5. The mobile navigation overlay.
+
+     The panel is a `<details>` body, so opening it flips `display` — and
+     flipping `display` restarts a CSS animation. That is what makes the opening
+     sequence free and universal: no JavaScript schedules it, and it replays
+     correctly every time the menu is opened.
+
+     Closing is the hard half. `::details-content` with
+     `transition-behavior: allow-discrete` animates the panel out where it is
+     supported (Chromium 131+); everywhere else the menu simply closes, which is
+     a perfectly respectable outcome and not worth a script.
+     ------------------------------------------------------------------------- */
+  .nav-panel {
+    animation: nav-panel-in var(--duration-base) var(--ease-entrance) both;
+  }
+
+  @keyframes nav-panel-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* The links arrive just behind the panel, one beat apart. `nth-child` rather
+     than an inline `--i` per item, so the markup stays declarative. */
+  .nav-item {
+    animation: nav-item-in var(--duration-slow) var(--ease-entrance) both;
+  }
+
+  .nav-item:nth-child(1) {
+    animation-delay: calc(var(--stagger-step) * 0.6);
+  }
+
+  .nav-item:nth-child(2) {
+    animation-delay: calc(var(--stagger-step) * 1.2);
+  }
+
+  .nav-item:nth-child(3) {
+    animation-delay: calc(var(--stagger-step) * 1.8);
+  }
+
+  .nav-item:nth-child(4) {
+    animation-delay: calc(var(--stagger-step) * 2.4);
+  }
+
+  .nav-item:nth-child(n + 5) {
+    animation-delay: calc(var(--stagger-step) * 3);
+  }
+
+  /* The booking call to action is a sibling of the link *list*, not of the links, so
+     `nth-child` counts it as the second item in the panel and would land it on top of the
+     third link. It gets the last beat explicitly — it is the last thing in the sequence
+     because it is the thing the sequence is leading to. */
+  .nav-cta {
+    animation: nav-item-in var(--duration-slow) var(--ease-entrance) both;
+    animation-delay: calc(var(--stagger-step) * 3);
+  }
+
+  @keyframes nav-item-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Scroll lock, with no JavaScript and no scroll-position bug.
+
+     The script that enhances the menu does not need to touch `document.body`,
+     so there is nothing to restore when the menu closes and no chance of
+     leaving the page unscrollable after a navigation. `:has()` is baseline in
+     every browser this site targets; where it is somehow absent the page
+     scrolls behind a full-screen panel, which is untidy rather than broken. */
+  html:has(#site-nav[open]) {
+    overflow: hidden;
+  }
+
+  /* The hamburger and the cross are the same control. `<details>` gives us the
+     state for free, so the swap is two rules and no script — and because it is
+     one button, focus is never lost between the two states. */
+  #site-nav[open] .nav-icon-open,
+  #site-nav:not([open]) .nav-icon-close {
+    display: none;
+  }
+
+  /* -------------------------------------------------------------------------
+     6. The sticky header's hairline.
+
+     A border that is absent over the hero photograph and fades in once the page
+     has moved. `scroll()` rather than a scroll listener, so it costs nothing
+     and cannot jank. `animation-range` is in pixels because the trigger is "has
+     the reader left the top", not a proportion of a page whose length varies.
+     ------------------------------------------------------------------------- */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .header-shadow {
+        animation: header-shadow linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 64px;
+      }
+    }
+  }
+
+  @keyframes header-shadow {
+    from {
+      box-shadow: 0 0 0 0 transparent;
+    }
+
+    to {
+      box-shadow: var(--shadow-sm);
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     The backstop.
+
+     `globals.css` collapses durations globally, which covers patterns 2–6. It
+     does **not** cover 1, because a scroll-driven animation ignores duration —
+     so without this block a reader who asked for reduced motion would still get
+     every section sliding up. Each pattern is named explicitly rather than using
+     a `*` selector, so this cannot quietly disable motion the browser itself
+     owns (a native `<details>` marker, a form control).
+     ------------------------------------------------------------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .reveal-sequence > *,
+    .enter-sequence > *,
+    .media-settle,
+    .media-drift,
+    .nav-panel,
+    .nav-item,
+    .nav-cta,
+    .header-shadow {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    /* `transition: none` alone would only make the hover zoom *instant*, not absent — the
+       1.03× scale would still be applied, as a jump. WCAG 2.3.3 is about motion triggered
+       by interaction, so the transform goes too.
+
+       Nothing is lost by it: the room card's hover feedback is a colour scrim, which is
+       not motion and stays. These two patterns are decoration on top of that. */
+    .hover-media,
+    .hover-lift {
+      transition: none !important;
+    }
+
+    .group:hover .hover-media,
+    .hover-lift:hover,
+    .group:hover .hover-lift {
+      transform: none !important;
+    }
+  }
+}

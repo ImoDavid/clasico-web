@@ -1,27 +1,37 @@
 import Link from 'next/link';
 
-import { MenuIcon } from '@/components/ui/icons';
+import { primaryDark, primaryGold } from '@/components/ui/button-styles';
+import { ArrowRightIcon } from '@/components/ui/icons';
 
+import { MobileNav, MobileNavPanel } from './mobile-nav';
 import { Wordmark } from './wordmark';
 
 /**
  * The site header.
  *
- * Two decisions worth stating, both from §4:
+ * Still a **server component**: the navigation's behaviour lives in `mobile-nav.tsx`,
+ * which takes this file's markup as `children`, so nothing here is serialised into the
+ * client bundle and the link list stays plain HTML.
  *
- * **"Book now" is never inside the menu.** It is the only revenue path on the site, so on
- * a 360px viewport it sits in the header bar beside the wordmark, reachable with a thumb
- * without opening anything. The navigation links are what collapse.
+ * ## Two decisions carried forward, one changed
  *
- * **The mobile disclosure is a `<details>` element, not a scripted menu.** It needs no
- * JavaScript, so it works while the bundle is still loading on a congested connection;
- * it is keyboard-operable and announced correctly by browsers natively; and because it is
- * not modal it needs no focus trap and no restore. That is also why no Radix dependency
- * is installed yet (§16.1).
+ * **"Book now" is never only inside the menu.** It is the only revenue path on the site,
+ * so it sits in the header bar beside the wordmark at every width, reachable with a thumb
+ * without opening anything. That was true of the dropdown and it is still true now — and
+ * the overlay *also* carries a booking call to action, as its visual anchor, because a
+ * full-screen menu whose most important action is missing reads as an oversight. Two
+ * entries for one action is the right answer here: one for the reader who has not opened
+ * anything, one for the reader who has. `shell.test.tsx` holds the header copy in place.
  *
- * The nav links are rendered twice — once inline for wide viewports, once inside the
- * disclosure — with one copy `display: none` at each breakpoint. `display: none` removes
- * a subtree from the accessibility tree, so nothing is announced twice.
+ * **The disclosure is still a `<details>` element**, so the menu works before JavaScript
+ * loads. See `mobile-nav.tsx` for why that survived the redesign and why Radix did not go
+ * in.
+ *
+ * **What changed:** the mobile menu was a 224px dropdown pinned under the hamburger —
+ * which is the shape of a dashboard menu, not of a hotel. It is now a full-screen overlay
+ * on the brand's own black, with the links at display size. The links are rendered twice,
+ * once per breakpoint, with one copy `display: none`; `display: none` removes a subtree
+ * from the accessibility tree, so nothing is announced twice.
  */
 
 const NAV_LINKS = [
@@ -32,11 +42,10 @@ const NAV_LINKS = [
 ] as const;
 
 function BookNowButton({ className = '' }: { className?: string }) {
+  // `button-styles` carries behaviour and colour but deliberately not size, so the padding
+  // and type scale are stated here — unchanged from before the recipes were shared.
   return (
-    <Link
-      href="/book"
-      className={`tap-target inline-flex items-center justify-center rounded-md bg-surface-inverse px-4 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800 ${className}`}
-    >
+    <Link href="/book" className={`${primaryDark} px-4 text-sm ${className}`}>
       Book now
     </Link>
   );
@@ -44,7 +53,7 @@ function BookNowButton({ className = '' }: { className?: string }) {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-surface-raised">
+    <header className="header-shadow sticky top-0 z-50 border-b border-border bg-surface-raised">
       <div className="mx-auto flex max-w-(--container-page) items-center gap-3 px-4 py-3 md:px-6">
         <Link
           href="/"
@@ -61,7 +70,7 @@ export function SiteHeader() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="tap-target inline-flex items-center rounded-md px-3 text-sm font-medium text-text transition-colors duration-150 hover:text-text-accent"
+                  className="tap-target inline-flex items-center rounded-md px-3 text-sm font-medium text-text transition-colors duration-150 ease-entrance hover:text-text-accent"
                 >
                   {link.label}
                 </Link>
@@ -72,33 +81,51 @@ export function SiteHeader() {
 
         <BookNowButton className="ml-auto md:ml-3" />
 
-        {/* Narrow viewports: the same links behind a no-JavaScript disclosure. */}
-        <details className="group relative md:hidden">
-          <summary
-            className="tap-target flex list-none items-center justify-center rounded-md text-text marker:content-none"
-            aria-label="Open navigation"
-          >
-            <MenuIcon className="text-2xl" />
-          </summary>
+        {/* Narrow viewports: the same links, as a full-screen overlay. */}
+        <MobileNav>
+          <MobileNavPanel>
+            {/*
+              The overlay repeats the header's own top row — wordmark at the same position,
+              same padding — so the page appears to darken *underneath* the bar rather than
+              the bar being replaced. The trigger does not move either, so there is no
+              moment where the reader has to find anything.
+            */}
+            <div className="flex min-h-(--header-height) items-center px-4 py-3">
+              <Wordmark onInverse />
+            </div>
 
-          <nav
-            aria-label="Main"
-            className="absolute right-0 z-50 mt-2 w-56 rounded-lg border border-border bg-surface-raised p-2 shadow-lg"
-          >
-            <ul className="flex flex-col gap-1">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="tap-target flex items-center rounded-md px-3 text-base font-medium text-text hover:bg-surface-sunken"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </details>
+            <nav
+              aria-label="Main"
+              className="flex min-h-[calc(100dvh-var(--header-height))] flex-col px-4 pb-8"
+            >
+              <ul className="flex flex-col border-t border-border-inverse">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href} className="nav-item border-b border-border-inverse">
+                    <Link
+                      href={link.href}
+                      className="block py-5 font-display text-3xl text-text-on-inverse transition-colors duration-150 ease-entrance hover:text-text-accent-on-inverse"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+
+              {/*
+                The anchor of the composition, and the last thing in the tab order so it is
+                what a reader arrives at after the links. `mt-auto` pins it to the foot of
+                the panel on a tall phone and lets it sit directly under the links on a
+                short one, rather than being stranded either way.
+              */}
+              <div className="nav-cta mt-auto pt-10">
+                <Link href="/book" className={`${primaryGold} w-full px-6 text-base`}>
+                  Book now
+                  <ArrowRightIcon />
+                </Link>
+              </div>
+            </nav>
+          </MobileNavPanel>
+        </MobileNav>
       </div>
     </header>
   );

@@ -127,6 +127,20 @@ value or a one-off font size in a component is a defect.
 - One palette, light-dominant. No dark mode; see the deviations log.
 - Motion is 150–250ms, `transform` and `opacity` only, and
   `prefers-reduced-motion: reduce` removes it rather than shortening it.
+- **`styles/motion.css` is the only place motion is defined.** Components name a pattern
+  (`reveal`, `enter-sequence`, `media-settle`, `media-drift`, `hover-media`, `hover-lift`);
+  they do not write `@keyframes`, a Tailwind `animate-*` utility, or an inline transition.
+  `styles/motion.test.ts` fails the build on all three. Adding a seventh pattern means
+  adding it to that test's list, which is the reviewable act the guard depends on.
+  The one documented exception to the 150–250ms rule is `media-settle` at 900ms: a quarter
+  of a second of scale on a full-bleed photograph reads as a glitch, not a settle.
+- **A scroll-driven animation ignores its duration**, so the global reduced-motion rule in
+  `globals.css` does _not_ disable one. Every `animation-timeline` pattern is gated on
+  `prefers-reduced-motion: no-preference` **and** named in the explicit `reduce` block.
+  This is the easiest accessibility regression in the codebase to introduce by accident.
+- **Never animate the LCP element's opacity.** Chrome does not count an element at
+  `opacity: 0` as painted, and Lighthouse CI fails above 2000ms LCP. The hero image scales
+  and never fades; its text is what fades.
 - Never `outline: none` without an equal or better replacement. The global
   `:focus-visible` rule is that replacement; do not override it per component.
 

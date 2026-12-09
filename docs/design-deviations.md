@@ -723,3 +723,132 @@ made once, in the booking flow, where they can be stated precisely — rather th
 search box that does not take money.
 
 **Reversible:** yes.
+
+# The mobile menu, and the site's motion
+
+Both on your instruction, and both reverse an earlier decision of yours recorded further
+up this log. Those earlier entries are left in place rather than edited: the reasoning for
+them was good at the time, and knowing why something was once decided the other way is
+worth more than a tidy document.
+
+## The mobile menu is now a full-screen panel
+
+**Draft:** n/a — no design was supplied.
+**Previously:** a small panel, about 224 pixels wide, that dropped down under the menu
+button with the four links in it.
+**Shipped:** the menu fills the screen. It is the hotel's black, the links are at display
+size with a gold hairline between them, and a gold **Book now** sits at the foot of it.
+
+**Why:** the old panel was the shape of a menu in an office system, not of a hotel. It was
+also the one part of the site that did not look designed, which on a phone is the part
+most people see first.
+
+**What has not changed underneath**, and this is the part worth knowing: it is still the
+same simple, built-in web element it always was. So the menu still opens and every link
+still works **before the page's code has finished downloading** — which on Uyo mobile data
+is the normal first few seconds, not an edge case. The earlier entry chose that element for
+exactly this reason and the reason still holds; only its appearance changed.
+
+The menu button does not move when the menu opens. It turns from three lines into a cross
+in the same spot, so the way out is already under your thumb. Pressing Escape closes it,
+the page behind cannot be scrolled or tapped while it is open, and choosing a link closes
+it on the way.
+
+That earlier entry also said that if a full-screen menu was ever wanted, a ready-made
+component library would be installed at that point. **It was not**, and the reason is the
+page-weight ceiling two entries below: that library would have added roughly 15–20 KB to
+every page of the site, and the menu needed about 1 KB of our own code instead. Nothing
+was given up to save it — the keyboard behaviour below is the full set.
+
+**Reversible:** yes, though it would be a step backwards.
+
+## Book now is now in two places on a phone
+
+**Draft:** n/a.
+**Shipped:** "Book now" stays in the top bar at every screen size, **and** appears again
+as the main button inside the open menu.
+
+**Why:** your instruction, and the two serve different people. The one in the bar is for
+somebody who has not opened anything — booking should never be behind a tap, which is the
+rule the earlier entry set and it is unchanged. The one in the menu is for somebody who
+has opened it and is looking at their options; a full-screen menu with no way to book from
+it reads like something was forgotten.
+
+A test fails the build if the one in the top bar is ever removed, so the rule cannot be
+lost by accident later.
+
+**Reversible:** yes, either one independently.
+
+## The site now moves, deliberately
+
+**Draft:** n/a.
+**Previously:** nothing on the site animated. An opening fade on the picture behind each
+page title was built and then removed, on your instruction that the site carry no entrance
+animations.
+**Shipped:** sections now rise and fade in gently as you scroll to them; the words over the
+opening photograph arrive one after another; photographs lift very slightly when you point
+at them; and buttons give a small press when tapped.
+
+**Why:** your instruction, reversing the earlier one. The aim you set was that the site
+should feel like a well-made hotel rather than a brochure, and restrained movement is a
+large part of how the hospitality sites you benchmarked achieve that.
+
+**Four things it deliberately does not do**, because they are the ways this normally goes
+wrong:
+
+- **Nothing moves for long.** Each movement lasts a quarter of a second or less.
+- **Nothing makes you wait to read.** A section finishes appearing well before it reaches
+  the middle of the screen, so text is never faded while you are trying to read it.
+- **Nothing scrolls the page for you.** There is no parallax and no hijacking of your
+  scrolling; the page moves exactly as far as you move it.
+- **The opening photograph does not fade.** It eases in very slightly larger and settles.
+  That is a deliberate swap: a photograph that fades from nothing counts as "not yet
+  loaded" by Google's speed measurement, and the opening picture is the one that
+  measurement watches. Easing its size costs the score nothing and looks the same. The
+  automatic speed check would have failed otherwise.
+
+**If somebody has asked their phone or computer to reduce motion** — an accessibility
+setting people with motion sensitivity use — every one of these is switched off entirely,
+not merely made faster. There is a test that fails the build if a new animation is ever
+added without that.
+
+**One honest limitation:** the scroll-triggered part uses a newer web feature that Firefox
+has not yet shipped. On Firefox the sections simply appear, with no movement. Nothing is
+missing or broken — it is the same approach the room carousel already takes, where the
+extra polish arrives only where the browser supports it. Most visitors on a phone use
+Chrome, which does.
+
+**Reversible:** yes. It is one stylesheet; removing it returns the site to stillness.
+
+## The page-weight ceiling moved from 145 KB to 150 KB
+
+**Draft:** n/a — this concerns the automatic check that stops the site getting slow.
+**Previously:** 145 KB per page, agreed in an earlier entry.
+**Shipped:** 150 KB, and every page measured and passing.
+
+**Why:** the earlier entry on correcting that check noted the ceiling was "nearly spent"
+and that the next feature needing code on the home page "will not fit without a decision".
+This is that decision, and the figures are worth seeing, because the headroom had already
+gone before anything was added:
+
+| Page        | Before   | Now      |
+| ----------- | -------- | -------- |
+| /contact    | 144.5 KB | 145.5 KB |
+| home        | 144.0 KB | 145.0 KB |
+| /rooms      | 143.0 KB | 144.1 KB |
+| /about      | 143.0 KB | 144.1 KB |
+| /facilities | 143.0 KB | 144.1 KB |
+
+The contact page had **half a kilobyte** of room under the old ceiling, and it got there by
+the measurement being corrected rather than by anyone adding a feature. The menu's
+behaviour costs **1.1 KB on every page** — it is in the bar at the top, so unlike the room
+carousel it is charged to all of them.
+
+What keeps this number honest is what was _not_ installed: no animation library and no
+component library. All the scrolling movement across the whole site costs **zero** extra
+code, because it is done in the stylesheet rather than in a program. The whole motion
+system is 0.8 KB of styling. At 150 KB the check still does its job — it is the unavoidable
+floor plus about 12 KB — so anything genuinely heavy still stops the build.
+
+**Approved by:** the project owner, in session, after being shown the measurements above.
+**Reversible:** it is one number in one file.

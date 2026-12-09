@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { ExperienceSection } from '@/components/marketing/experience-section';
 import { PageHeader } from '@/components/marketing/page-header';
+import { outlineInverse, outlineLight, primaryGold } from '@/components/ui/button-styles';
 import { ArrowRightIcon, PhoneIcon } from '@/components/ui/icons';
 import { JsonLdScript } from '@/components/ui/json-ld';
 import { MediaImage } from '@/components/ui/media-image';
@@ -84,7 +85,7 @@ export default function FacilitiesPage() {
       />
 
       <div className="mx-auto max-w-(--container-page) px-4 pt-14 pb-16 md:px-6 md:pt-20 md:pb-24">
-        <section aria-labelledby="facilities-intro" className="max-w-(--measure)">
+        <section aria-labelledby="facilities-intro" className="reveal max-w-(--measure)">
           <h2 id="facilities-intro" className="text-2xl md:text-3xl">
             Open twenty-four hours, which is the point
           </h2>
@@ -122,7 +123,7 @@ export default function FacilitiesPage() {
         </div>
 
         {games.length > 0 && (
-          <section aria-labelledby="facilities-games" className="mt-20 md:mt-28">
+          <section aria-labelledby="facilities-games" className="reveal mt-20 md:mt-28">
             <h2 id="facilities-games" className="text-2xl md:text-3xl">
               And for the hours in between
             </h2>
@@ -137,12 +138,13 @@ export default function FacilitiesPage() {
                 const image = facilityMedia(facility.slug);
 
                 return (
-                  <li key={facility.slug}>
+                  <li key={facility.slug} className="group">
                     <figure className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-sunken">
                       <MediaImage
                         src={image.src}
                         alt={image.alt}
                         sizes="(min-width: 640px) 46vw, 100vw"
+                        className="hover-media"
                       />
                     </figure>
                     <h3 className="mt-4 font-display text-xl text-text">{facility.name}</h3>
@@ -161,7 +163,7 @@ export default function FacilitiesPage() {
         {rooms !== undefined && (
           <section
             aria-labelledby="facilities-rooms"
-            className="mt-20 rounded-lg border border-border bg-surface-raised p-6 md:mt-28 md:p-10"
+            className="reveal mt-20 rounded-lg border border-border bg-surface-raised p-6 md:mt-28 md:p-10"
           >
             <h2 id="facilities-rooms" className="text-2xl md:text-3xl">
               {rooms.name}
@@ -175,10 +177,7 @@ export default function FacilitiesPage() {
             <p className="mt-3 max-w-(--measure) text-base text-text-muted">{rooms.description}</p>
 
             <p className="mt-6">
-              <Link
-                href="/rooms"
-                className="tap-target inline-flex items-center gap-2 rounded-md border border-border-strong px-6 text-base font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken"
-              >
+              <Link href="/rooms" className={`${outlineLight} px-6 text-base`}>
                 See every room
                 <ArrowRightIcon />
               </Link>
@@ -188,7 +187,7 @@ export default function FacilitiesPage() {
 
         <section
           aria-labelledby="facilities-book"
-          className="mt-20 rounded-lg bg-surface-inverse px-6 py-12 md:mt-28 md:px-12 md:py-16"
+          className="reveal mt-20 rounded-lg bg-surface-inverse px-6 py-12 md:mt-28 md:px-12 md:py-16"
         >
           <h2 id="facilities-book" className="max-w-2xl text-3xl text-text-on-inverse md:text-4xl">
             All of this is better with a room of your own
@@ -199,18 +198,12 @@ export default function FacilitiesPage() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link
-              href="/book"
-              className="tap-target inline-flex items-center justify-center gap-2 rounded-md bg-surface-accent px-6 text-base font-semibold text-text-on-accent transition-opacity duration-150 hover:opacity-90"
-            >
+            <Link href="/book" className={`${primaryGold} px-6 text-base`}>
               Book Now
               <ArrowRightIcon />
             </Link>
 
-            <Link
-              href="/contact"
-              className="tap-target inline-flex items-center justify-center gap-2 rounded-md border border-border-inverse px-6 text-base font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-            >
+            <Link href="/contact" className={`${outlineInverse} px-6 text-base`}>
               <PhoneIcon />
               Talk to us
             </Link>

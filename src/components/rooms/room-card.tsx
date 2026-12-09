@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { primaryDark } from '@/components/ui/button-styles';
 import { ArrowRightIcon } from '@/components/ui/icons';
 import { MediaImage } from '@/components/ui/media-image';
 import type { PublicRoomCategory } from '@/lib/api/contracts';
@@ -39,15 +40,22 @@ export function RoomCard({
 
   return (
     <article
-      className={`flex flex-col overflow-hidden rounded-lg border border-border bg-surface-raised md:flex-row ${
+      className={`group hover-lift flex flex-col overflow-hidden rounded-lg border border-border bg-surface-raised md:flex-row ${
         reverse ? 'md:flex-row-reverse' : ''
       }`}
     >
-      <div className="relative aspect-[3/2] w-full shrink-0 bg-surface-sunken md:aspect-auto md:min-h-64 md:w-5/12">
+      {/*
+        The image frame needs its own `overflow-hidden`, not just the card's: the card
+        clips at a radius, but on a phone this frame is the full card width, and a 1.03×
+        zoom without a local clip would push the photograph a pixel or two past the
+        rounded corner.
+      */}
+      <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden bg-surface-sunken md:aspect-auto md:min-h-64 md:w-5/12">
         <MediaImage
           src={image.url}
           alt={image.altText ?? `The ${room.name}`}
           sizes="(min-width: 768px) 42vw, 100vw"
+          className="hover-media"
         />
       </div>
 
@@ -56,7 +64,7 @@ export function RoomCard({
           <h3 className="font-display text-2xl text-text">
             <Link
               href={`/rooms/${room.slug}`}
-              className="underline-offset-4 hover:text-text-accent hover:underline"
+              className="underline-offset-4 transition-colors duration-150 ease-entrance hover:text-text-accent hover:underline"
             >
               {room.name}
             </Link>
@@ -81,10 +89,7 @@ export function RoomCard({
         <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-2">
           <CardRate basePrice={room.basePrice} currency={room.currency} />
 
-          <Link
-            href={`/book?category=${room.slug}`}
-            className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-5 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-          >
+          <Link href={`/book?category=${room.slug}`} className={`${primaryDark} px-5 text-sm`}>
             Book Now
             <ArrowRightIcon />
           </Link>

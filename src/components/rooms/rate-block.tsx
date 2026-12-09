@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { primaryDark } from '@/components/ui/button-styles';
 import { PhoneIcon } from '@/components/ui/icons';
 import { formatMoney } from '@/lib/domain/money';
 
@@ -37,10 +38,7 @@ export function RateBlock({
         </p>
 
         <p className="mt-4">
-          <Link
-            href="/contact"
-            className="tap-target inline-flex items-center gap-2 rounded-md bg-surface-inverse px-5 text-sm font-semibold text-text-on-inverse transition-colors duration-150 hover:bg-neutral-800"
-          >
+          <Link href="/contact" className={`${primaryDark} px-5 text-sm`}>
             <PhoneIcon />
             Talk to us
           </Link>
